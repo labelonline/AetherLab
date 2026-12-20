@@ -68,7 +68,7 @@ renderAdminReleases(false);
         const coverUrl = r.coverFile || '';
         const tracks = Array.isArray(r.tracks) ? r.tracks : [];
         const safeTitle = escapeHTML(r.title || 'Без названия');
-        const safeArtist = escapeHTML(r.artist || '—');
+        const safeArtist = escapeHTML(typeof window.formatArtistWithFeat === 'function' ? window.formatArtistWithFeat(r.artist, r.feat) : (r.artist || '—'));
         document.getElementById('admRelCover').src = coverUrl;
         document.getElementById('admCoverDl').onclick = () => {
             if(!coverUrl) return UI.alert('Обложка недоступна', 'У релиза нет загруженной обложки.');
@@ -92,7 +92,7 @@ renderAdminReleases(false);
         const tracksHtml = tracks.map((t, idx) => {
             const audioUrl = getTrackAudioUrl(t);
             const trackTitle = t.title || r.title || 'Без названия';
-            const trackArtist = t.artist || r.artist || '—';
+            const trackArtist = typeof window.formatArtistWithFeat === 'function' ? window.formatArtistWithFeat(t.artist || r.artist, t.feat) : (t.artist || r.artist || '—');
             const trackAi = formatAiUsage(t.aiUsage || t.aiUsageOptions || t.aiUsageLabels || '');
             return `
             <div class="release-info-track-card release-info-track-card-full">
@@ -176,6 +176,8 @@ renderAdminReleases(false);
                     ${infoRow('Год', r.year || '—')}
                     ${infoRow('Жанр', r.genre || '—')}
                     ${infoRow('UPC', r.upc || '—')}
+                    ${r.label ? infoRow('Лейбл', r.label) : ''}
+                    ${r.feat ? infoRow('feat.', r.feat) : ''}
                     ${infoRow('Использование ИИ в обложке', r.aiCoverUsed ? 'Да' : 'Нет')}
                     ${infoRow('Статус', r.status || '—')}
                     ${infoRow('Дата создания', r.date || '—')}

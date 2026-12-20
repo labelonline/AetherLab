@@ -1,0 +1,47 @@
+<div class="view-section hidden" id="sec-cabinetRole">
+<div class="aether-new-badge-row">
+<span class="aether-new-badge">NEW</span>
+<span class="text-sm">Управление ролью и тарифом вашего кабинета</span>
+</div>
+<div class="cabinet-role-shell">
+<div class="cabinet-role-card" id="cabinetRoleIntroPanel">
+<div class="cabinet-role-status-line">
+<span>Ваша роль:</span>
+<span class="cabinet-role-pill" id="cabinetRoleCurrentValue">Артист</span>
+</div>
+<p class="cabinet-role-question">Желаете повысить свой тариф до роли Лейбл?</p>
+<button class="btn-primary cabinet-role-upgrade-btn" id="btnUpgradeRoleOpen" onclick="openRoleUpgradeForm()" type="button">Повысить роль</button>
+</div>
+
+<div class="cabinet-role-card hidden" id="cabinetRoleFormPanel">
+<div class="cabinet-role-form-head">
+<h2>Заявка на роль Лейбл</h2>
+<button class="btn-outline" onclick="closeRoleUpgradeForm()" style="padding:8px 14px;font-size:13px;" type="button">← Назад</button>
+</div>
+<div class="form-group">
+<label>Ваш электронный адрес: <span class="req-star">*</span></label>
+<input id="ru_email" placeholder="name@example.com" type="email"/>
+</div>
+<div class="form-group">
+<label>Название лейбла: <span class="req-star">*</span></label>
+<input id="ru_labelName" placeholder="Введите название лейбла" type="text"/>
+</div>
+<div class="form-group">
+<label>Соц. сети на лейбл: <span class="req-star">*</span></label>
+<textarea id="ru_socials" placeholder="Ссылки на Telegram, Instagram, TikTok, YouTube, сайт..." rows="3"></textarea>
+</div>
+<div class="form-group">
+<label>Почему решили заменить роль: <span class="req-star">*</span></label>
+<textarea id="ru_reason" placeholder="Расскажите о вашем лейбле и зачем вам роль Лейбл..." rows="3"></textarea>
+</div>
+<div aria-checked="false" class="aether-consent-box-wrap" id="ru_consent_wrap" onclick="toggleRoleConsent()" role="checkbox" tabindex="0">
+<span class="aether-consent-square" id="ru_consent_square">
+<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+</span>
+<span class="aether-consent-text">Нажав галочку вы даёте согласие, что ваши релизы нельзя удалить ранее 5 лет без весомой причины. Так же нажав галочку вы даёте согласие, что ваши артисты не будут использовать биты с ютуба, биты FREE FOR PROFIT, биты FREE, не будут использовать обложки скачанные из интернета. В случае если наша команда заметит что-то запрещённое в ваших релизах, то релиз в ту же минуту будет отклонён.</span>
+</div>
+<input class="hidden" id="ru_consent" type="checkbox"/>
+<button class="btn-primary" disabled="" id="ru_submitBtn" onclick="submitRoleUpgradeQuestionnaire()" style="width:100%;padding:14px 20px;font-size:15px;" type="button">Отправить</button>
+</div>
+</div>
+</div>

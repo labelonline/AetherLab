@@ -1,6 +1,9 @@
 /* AetherLab module extracted from the former monolithic index.html. */
     function setMultiVal(containerId, val, placeholder) {
-        const c = document.getElementById(containerId); c.innerHTML = '';
+        if ((containerId === 'r_artist_container' || containerId === 't_artist_container') && typeof window.renderArtistFieldControl === 'function') {
+            return window.renderArtistFieldControl(containerId, val, placeholder);
+        }
+        const c = document.getElementById(containerId); if(!c) return; c.innerHTML = '';
         const parts = val ? val.split(', ') : [''];
         parts.forEach((p, i) => {
             const div = document.createElement('div'); div.style.cssText = "display:flex; margin-bottom:8px;";
@@ -10,7 +13,8 @@
         });
     }
     function addMultiInput(containerId, placeholder) {
-        const c = document.getElementById(containerId);
+        if ((containerId === 'r_artist_container' || containerId === 't_artist_container') && typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) return;
+        const c = document.getElementById(containerId); if(!c) return;
         const div = document.createElement('div'); div.style.cssText = "display:flex; margin-bottom:8px;";
         div.innerHTML = `<input type="text" placeholder="${placeholder}" oninput="isDraftDirty=true;"><button type="button" class="btn-add-minus" onclick="this.parentElement.remove(); isDraftDirty=true;">-</button>`;
         c.appendChild(div);
@@ -53,9 +57,9 @@
     function getRoleName(role) {
         const lang = getAetherInterfaceLanguage();
         const names = {
-            ru: { Administrator: 'Администратор', Artist: 'Артист' },
-            en: { Administrator: 'Administrator', Artist: 'Artist' },
-            uk: { Administrator: 'Адміністратор', Artist: 'Артист' }
+            ru: { Administrator: 'Администратор', Artist: 'Артист', Label: 'Лейбл' },
+            en: { Administrator: 'Administrator', Artist: 'Artist', Label: 'Label' },
+            uk: { Administrator: 'Адміністратор', Artist: 'Артист', Label: 'Лейбл' }
         };
         const map = names[lang] || names.ru;
         return map[role] || map.Artist;
@@ -532,7 +536,7 @@
 
 
     function shouldShowFirstLoginPasswordChange() {
-        return !!(currentUser && currentUser.role === 'Artist' && (currentUser.mustChangePassword === true || (currentUser.createdFromQuestionnaire && currentUser.passwordChangedOnFirstLogin !== true && currentUser.mustChangePassword !== false)));
+        return !!(currentUser && (currentUser.role === 'Artist' || currentUser.role === 'Label') && (currentUser.mustChangePassword === true || (currentUser.createdFromQuestionnaire && currentUser.passwordChangedOnFirstLogin !== true && currentUser.mustChangePassword !== false)));
     }
     function maybeShowFirstLoginPasswordChange() {
         if(!shouldShowFirstLoginPasswordChange() || document.getElementById('firstLoginPasswordModal')) return;
@@ -779,8 +783,9 @@
             const navBtn = document.querySelector(`.sidebar .menu-btn[data-section="${section}"]`);
             if(navBtn) navBtn.classList.add('active');
         }
-        const titles = { 'overview': 'Обзор', 'releaseCalendar':'Календарь релизов', 'releaseHub':'Релиз', 'activityLog':'Журнал действий', 'newRelease': 'Новый релиз', 'news': 'Новости', 'guide': 'Инструкция', 'adminContent': 'Новости и инструкция', 'adminUsers': 'Управление кабинетами', 'questionnaires': 'Анкеты', 'adminReleases': 'Все релизы', 'userChat': 'Поддержка', 'adminChats': 'Поддержка', 'karaoke': 'Караоке текст', 'promoLinks': 'Промо-ссылки' };
+        const titles = { 'overview': 'Обзор', 'releaseCalendar':'Календарь релизов', 'releaseHub':'Релиз', 'activityLog':'Журнал действий', 'newRelease': 'Новый релиз', 'news': 'Новости', 'guide': 'Инструкция', 'adminContent': 'Новости и инструкция', 'adminUsers': 'Управление кабинетами', 'questionnaires': 'Анкеты', 'adminReleases': 'Все релизы', 'userChat': 'Поддержка', 'adminChats': 'Поддержка', 'karaoke': 'Караоке текст', 'promoLinks': 'Промо-ссылки', 'cabinetRole': 'Роль кабинета', 'artists': 'Артисты' };
         document.getElementById('pageTitle').innerText = titles[section] || 'Раздел';
+        if(typeof window.syncPageCopyUrlButton === 'function') window.syncPageCopyUrlButton();
         refreshUI();
         refreshUnreadIndicators();
         if(window.innerWidth <= 768) {

@@ -57,7 +57,7 @@
         refreshUnreadIndicators();
     }
     function showCreateCabinetDialog() {
-        const roles = [{v: 'Administrator', t: 'Администратор'}, {v: 'Artist', t: 'Артист'}];
+        const roles = [{v: 'Administrator', t: 'Администратор'}, {v: 'Label', t: 'Лейбл'}, {v: 'Artist', t: 'Артист'}];
         UI.prompt("Выберите роль нового кабинета", [{ id: 'role', label: 'Роль', type: 'select', options: roles }], (res) => {
             const selectedRole = roles.find(r => r.v === res.role);
             UI.prompt(`Открытие кабинета: ${selectedRole.t}`, [{id: 'login', label: 'Логин', placeholder: 'Введите логин'}, {id: 'email', label: 'Почта', type: 'email', placeholder: 'Введите почту'}, {id: 'pass', label: 'Пароль', placeholder: 'Введите пароль'}], (userData) => {
@@ -79,7 +79,7 @@
     }
     function changeUserRole(id) {
         const u = appState.users.find(x => x.id === id); if(u.email === ADMIN_EMAIL) return UI.alert("Ошибка", "Нельзя изменить роль главного администратора.");
-        UI.prompt("Изменение роли", [{ id: 'role', label: `Текущая роль: ${getRoleName(u.role)}`, type: 'select', value: u.role, options: [{v: 'Artist', t: 'Артист'}, {v: 'Administrator', t: 'Администратор'}] }], (res) => { const oldRole=u.role; u.role = res.role; saveUserDB(u); if(typeof aetherRecordActivity==='function') aetherRecordActivity('user','Изменена роль кабинета',`${u.login}: ${getRoleName(oldRole)} → ${getRoleName(res.role)}`,null,{userEmail:u.email}); UI.alert("Успешно", `Роль кабинета изменена на: ${getRoleName(res.role)}`); renderAdminUsers(); });
+        UI.prompt("Изменение роли", [{ id: 'role', label: `Текущая роль: ${getRoleName(u.role)}`, type: 'select', value: u.role, options: [{v: 'Artist', t: 'Артист'}, {v: 'Label', t: 'Лейбл'}, {v: 'Administrator', t: 'Администратор'}] }], (res) => { const oldRole=u.role; u.role = res.role; saveUserDB(u); if(typeof aetherRecordActivity==='function') aetherRecordActivity('user','Изменена роль кабинета',`${u.login}: ${getRoleName(oldRole)} → ${getRoleName(res.role)}`,null,{userEmail:u.email}); UI.alert("Успешно", `Роль кабинета изменена на: ${getRoleName(res.role)}`); renderAdminUsers(); });
     }
     function renderAdminUsers() {
         document.getElementById('adminUsersList').innerHTML = appState.users.filter(u => !u.isDeletedCabinet).map(u => {
