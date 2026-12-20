@@ -520,10 +520,17 @@
         }).join('');
     }
 
+    function ensureModalOnBody(modal) {
+        if (modal && modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
+        }
+    }
+
     function openArtistNoticeModal(html) {
         const modal = document.getElementById('artistNoticeModal');
         const text = document.getElementById('artistNoticeText');
         if (!modal || !text) return;
+        ensureModalOnBody(modal);
         text.innerHTML = html;
         modal.classList.remove('hidden');
     }
@@ -594,6 +601,7 @@
         if (!u) return;
         const modal = document.getElementById('artistEditModal');
         if (!modal) return;
+        ensureModalOnBody(modal);
         const list = getArtistsListForCurrentUser();
         const existing = key ? list.find(a => a.key === key) : null;
         const isAdd = !existing;

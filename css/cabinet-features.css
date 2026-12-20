@@ -599,26 +599,112 @@ body.sidebar-collapsed .sidebar-new-badge,
     padding: 32px 26px 26px !important;
 }
 
-.artist-notice-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, .12);
-    background: rgba(255, 255, 255, .05);
-    color: #cbd5e1;
-    font-size: 20px;
-    line-height: 1;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
+/* ===== Unified pinned modal close button (never scrolls away) ===== */
+@keyframes aetherOverlayFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
-.artist-notice-close:hover {
-    background: rgba(255, 255, 255, .12);
-    color: #fff;
+.overlay {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+    contain: none !important;
+    will-change: auto !important;
+    animation: aetherOverlayFade 0.2s ease-out !important;
+}
+
+.overlay::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .74);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+#authView,
+#banView,
+#questionnaireView {
+    background: var(--bg-body, #0b0d12) !important;
+}
+
+#authView::before,
+#banView::before,
+#questionnaireView::before {
+    display: none !important;
+}
+
+#questionnaireView {
+    align-items: flex-start !important;
+}
+
+#questionnaireView .questionnaire-dialog {
+    margin: auto !important;
+}
+
+.overlay > *:not(.kite-modal-close) {
+    position: relative;
+    z-index: 1;
+}
+
+.kite-modal-close {
+    position: fixed !important;
+    top: 18px !important;
+    right: 22px !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 2147483000 !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 255, 255, .16) !important;
+    background: rgba(18, 23, 34, .88) !important;
+    color: #fff !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 26px !important;
+    font-weight: 300 !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .38) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    cursor: pointer !important;
+    transition: background .18s ease, border-color .18s ease !important;
+}
+
+.kite-modal-close:hover {
+    background: rgba(68, 110, 240, .24) !important;
+    border-color: rgba(93, 131, 255, .56) !important;
+    color: #fff !important;
+}
+
+@media (max-width: 768px) {
+    .kite-modal-close {
+        top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+        right: 12px !important;
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        min-height: 40px !important;
+        max-width: 40px !important;
+        max-height: 40px !important;
+        font-size: 24px !important;
+    }
 }
 
 .artist-notice-text {
