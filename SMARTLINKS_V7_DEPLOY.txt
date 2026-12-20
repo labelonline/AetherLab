@@ -5,7 +5,7 @@ AetherLab Smart Links v7
 - js/bootstrap-smartlinks-v7.js
 - js/modules/smartlinks-admin-v7.js
 
-Основной сайт: https://labelonline.github.io/AetherLab/
+Основной сайт: https://xn--80aadoa0b8ao1a.online/
 Публичный Smart Links сайт: https://labelonline.github.io/AetherLab-SmartLinks/
 
 После обновления старой формы «Промо-ссылка / Сохранить ссылку» в интерфейсе быть не должно.

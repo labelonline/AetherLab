@@ -3,7 +3,7 @@
   const CONFIG={apiKey:'AIzaSyDMYBcqeFYN5esiJWU3uOwpSF3lpJ1YsoM',authDomain:'kite-df7f4.firebaseapp.com',databaseURL:'https://kite-df7f4-default-rtdb.europe-west1.firebasedatabase.app',projectId:'kite-df7f4',storageBucket:'kite-df7f4.firebasestorage.app',messagingSenderId:'862575962733',appId:'1:862575962733:web:de9ecde7b7ba4c41e66d64'};
   const SOCIALS=[['instagram','Instagram','IG'],['tiktok','TikTok','TT'],['youtube','YouTube','YT'],['telegram','Telegram','TG'],['x','X','X'],['vk','VK','VK'],['facebook','Facebook','FB'],['website','Website','WWW']];
   const root=document.getElementById('smartRoot');
-  const SITE_ROOT=window.AETHERLAB_ROOT_URL||'https://labelonline.github.io/AetherLab/';
+  const SITE_ROOT=window.AETHERLAB_ROOT_URL||'https://xn--80aadoa0b8ao1a.online/';
   const ASSET_BASE=window.AETHERLAB_ASSET_BASE||'./';
   const asset=(path)=>ASSET_BASE+String(path||'').replace(/^\/+/, '');
   const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');

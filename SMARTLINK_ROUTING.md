@@ -2,7 +2,7 @@
 
 Public Smart Links are hosted by a separate GitHub Pages project:
 
-- Dashboard/editor: https://labelonline.github.io/AetherLab/
+- Dashboard/editor: https://xn--80aadoa0b8ao1a.online/
 - Public Smart Links: https://labelonline.github.io/AetherLab-SmartLinks/#<slug>
 
 The AetherLab dashboard writes the editable record to `promoLinks/<id>` and a public-safe copy to `publicSmartLinks/<slug>` in the same Firebase Realtime Database.

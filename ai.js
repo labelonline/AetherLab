@@ -224,7 +224,7 @@
         if(typeof window.clearAetherLabSession === 'function') window.clearAetherLabSession();
         else if(typeof oldLogout === 'function') { try { oldLogout(); } catch(e) {} }
         try { sessionStorage.removeItem('aetherlab_last_route_v1'); } catch(e) {}
-        location.replace('https://labelonline.github.io/AetherLab/');
+        location.replace('https://xn--80aadoa0b8ao1a.online/');
     };
     try { logout = window.logout; } catch(e) {}
 

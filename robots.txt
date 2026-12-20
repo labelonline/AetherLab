@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://labelonline.github.io/AetherLab/sitemap.xml
+Sitemap: https://xn--80aadoa0b8ao1a.online/sitemap.xml
