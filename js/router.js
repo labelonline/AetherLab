@@ -39,12 +39,14 @@
         'adminContent'
     ]);
 
-    const AETHERLAB_BASE_PATH = '/AetherLab/';
+    const AETHERLAB_IS_CUSTOM_DOMAIN = location.hostname === 'xn--80aadoa0b8ao1a.online' || location.hostname === 'www.xn--80aadoa0b8ao1a.online';
+    const AETHERLAB_IS_GITHUB_HOST = location.hostname === 'labelonline.github.io';
+    const AETHERLAB_BASE_PATH = AETHERLAB_IS_GITHUB_HOST ? '/AetherLab/' : '/';
     const AETHERLAB_ROUTE_KEY = 'aetherlab_last_route_v1';
 
     function normalizeAetherLabPath(path) {
         path = String(path || '/').split('?')[0].split('#')[0];
-        if(path === '/AetherLab' || path === '/AetherLab/') return '/dashboard';
+        if(path === '/' || path === '/AetherLab' || path === '/AetherLab/') return '/dashboard';
         if(path.indexOf('/AetherLab/') === 0) path = '/' + path.slice('/AetherLab/'.length);
         path = path.replace(/\/$/, '') || '/';
         return path;
@@ -201,8 +203,8 @@
         try { sessionStorage.setItem(AETHERLAB_ROUTE_KEY, path); } catch(e) {}
 
         // GitHub Pages does not provide an SPA fallback for /dashboard, /news, etc.
-        // Keep the public address fixed at /AetherLab/ so refresh never becomes a 404.
-        if(location.hostname === 'labelonline.github.io' && location.pathname !== AETHERLAB_BASE_PATH) {
+        // Keep the public address fixed at the base path so refresh never becomes a 404.
+        if((AETHERLAB_IS_CUSTOM_DOMAIN || AETHERLAB_IS_GITHUB_HOST) && location.pathname !== AETHERLAB_BASE_PATH) {
             try { history.replaceState({ kitePath:path }, '', AETHERLAB_BASE_PATH); } catch(e) {}
         }
     }
@@ -219,7 +221,7 @@
         if(!pathToAction[path]) path = '/dashboard';
 
         try { sessionStorage.setItem(AETHERLAB_ROUTE_KEY, path); } catch(e) {}
-        if(location.hostname === 'labelonline.github.io' && location.pathname !== AETHERLAB_BASE_PATH) {
+        if((AETHERLAB_IS_CUSTOM_DOMAIN || AETHERLAB_IS_GITHUB_HOST) && location.pathname !== AETHERLAB_BASE_PATH) {
             try { history.replaceState({ kitePath:path }, '', AETHERLAB_BASE_PATH); } catch(e) {}
         }
 

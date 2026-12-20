@@ -232,8 +232,11 @@
     function setSupportPath(tab){
         const path = tab === 'tickets' ? '/support-ticket' : '/support';
         try { sessionStorage.setItem('aetherlab_last_route_v1', path); } catch(e) {}
-        if(!window.__kiteRouteOpening && location.hostname === 'labelonline.github.io' && location.pathname !== '/AetherLab/') {
-            try { history.replaceState({ kitePath:path }, '', '/AetherLab/'); } catch(e) {}
+        const isCustomDomain = location.hostname === 'xn--80aadoa0b8ao1a.online' || location.hostname === 'www.xn--80aadoa0b8ao1a.online';
+        const isGithubHost = location.hostname === 'labelonline.github.io';
+        const basePath = isGithubHost ? '/AetherLab/' : '/';
+        if(!window.__kiteRouteOpening && (isCustomDomain || isGithubHost) && location.pathname !== basePath) {
+            try { history.replaceState({ kitePath:path }, '', basePath); } catch(e) {}
         }
     }
     function renderSupport(){

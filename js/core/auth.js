@@ -470,7 +470,7 @@
         } catch(e) {}
         currentUser = null;
         try { sessionStorage.removeItem('aetherlab_last_route_v1'); } catch(e) {}
-        window.location.replace('https://labelonline.github.io/AetherLab/');
+        window.location.replace('https://xn--80aadoa0b8ao1a.online/');
     }
 
     function updateCurrentUserLinkedEmail(oldEmail, newEmail) {

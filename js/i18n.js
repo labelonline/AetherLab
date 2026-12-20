@@ -2,7 +2,7 @@
 (function(){
     'use strict';
 
-    const BASE_URL = 'https://labelonline.github.io/AetherLab/';
+    const BASE_URL = 'https://xn--80aadoa0b8ao1a.online/';
     const STORAGE_KEY = 'aetherlab_language_v1';
     const ROUTE_KEY = 'aetherlab_last_route_v1';
     const codes = {ru:'RU', en:'EN', uk:'UA'};
@@ -289,9 +289,12 @@
     }
 
     function ensureBaseAddress(){
-        if(location.hostname !== 'labelonline.github.io') return;
-        if(location.pathname !== '/AetherLab/' || location.search || location.hash){
-            try { history.replaceState(history.state || null,'','/AetherLab/'); } catch(e) {}
+        const isCustomDomain = location.hostname === 'xn--80aadoa0b8ao1a.online' || location.hostname === 'www.xn--80aadoa0b8ao1a.online';
+        const isGithubPages = location.hostname === 'labelonline.github.io';
+        if(!isCustomDomain && !isGithubPages) return;
+        const basePath = isGithubPages ? '/AetherLab/' : '/';
+        if(location.pathname !== basePath || location.search || location.hash){
+            try { history.replaceState(history.state || null,'',basePath); } catch(e) {}
         }
     }
 
