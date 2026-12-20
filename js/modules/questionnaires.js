@@ -85,7 +85,11 @@
     function renderQuestionnaires() {
         const area = document.getElementById('questionnairesList');
         if(!area) return;
-        const list = (appState.questionnaires || []).slice().sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+        const canSeeRoleUpgrades = typeof isMainAdministrator === 'function' ? isMainAdministrator(currentUser) : false;
+        const list = (appState.questionnaires || [])
+            .filter(q => q && (q.type !== 'role_upgrade' || canSeeRoleUpgrades))
+            .slice()
+            .sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
         const countEl = document.getElementById('questionnairesCount');
         if(countEl) countEl.innerText = String(list.filter(q => (q.status || 'На проверке') === 'На проверке').length || list.length || 0);
         if(!list.length) {
@@ -96,16 +100,23 @@
             const status = getQuestionnaireStatusText(q.status);
             const cls = getQuestionnaireStatusClass(status);
             const created = q.createdAt ? new Date(q.createdAt).toLocaleString('ru-RU') : '—';
+            const isRoleUpgrade = q.type === 'role_upgrade';
+            const typeBadge = isRoleUpgrade ? '<div class="questionnaire-type-badge">Смена роли кабинета</div>' : '';
+            const cardTitle = isRoleUpgrade
+                ? (q.labelName || q.userLogin || 'Заявка на роль Лейбл')
+                : (q.artistName || ((q.firstName || '') + ' ' + (q.lastName || '')).trim() || 'Артист');
+            const previewText = isRoleUpgrade ? (q.reason || q.description || '') : (q.artistDescription || q.description || '');
             return `<div class="questionnaire-card" onclick="openQuestionnaireDetails('${escapeAttr(q.id)}')">
                 <div class="questionnaire-card-head">
                     <div>
-                        <div class="questionnaire-name">${escapeHTML(q.artistName || ((q.firstName || '') + ' ' + (q.lastName || '')).trim() || 'Артист')}</div>
-                        <div class="questionnaire-email">${escapeHTML(q.email || '—')}</div>
+                        ${typeBadge}
+                        <div class="questionnaire-name">${escapeHTML(cardTitle)}</div>
+                        <div class="questionnaire-email">${escapeHTML(q.email || '—')}${isRoleUpgrade && q.userLogin ? ' • ' + escapeHTML(q.userLogin) : ''}</div>
                         <div class="text-sm" style="margin-top:4px;">Отправлена: ${escapeHTML(created)}</div>
                     </div>
                     <span class="questionnaire-status ${cls}">${escapeHTML(status)}</span>
                 </div>
-                <div class="questionnaire-desc-preview">${escapeHTML(q.artistDescription || q.description || '')}</div>
+                <div class="questionnaire-desc-preview">${escapeHTML(previewText)}</div>
             </div>`;
         }).join('');
     }
@@ -117,6 +128,37 @@
         const status = getQuestionnaireStatusText(q.status);
         const cls = getQuestionnaireStatusClass(status);
         const created = q.createdAt ? new Date(q.createdAt).toLocaleString('ru-RU') : '—';
+
+        if(q.type === 'role_upgrade') {
+            document.body.insertAdjacentHTML('beforeend', `<div id="questionnaireDetailModal" class="overlay" style="z-index:10004; padding:24px; overflow-y:auto; align-items:flex-start;">
+                <button type="button" class="kite-modal-close" onclick="closeQuestionnaireDetails()" aria-label="Закрыть">×</button>
+                <div class="dialog questionnaire-dialog" style="margin:auto;">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px;">
+                        <div>
+                            <div class="questionnaire-type-badge">Смена роли кабинета</div>
+                            <h2 style="margin:0 0 8px;font-size:26px;font-weight:800;">Смена роли кабинета → Лейбл</h2>
+                            <span class="questionnaire-status ${cls}">${escapeHTML(status)}</span>
+                        </div>
+                    </div>
+                    <div class="questionnaire-detail-grid">
+                        <div class="questionnaire-detail-box"><span>Электронный адрес</span><strong>${escapeHTML(q.email || '—')}</strong></div>
+                        <div class="questionnaire-detail-box"><span>Название лейбла</span><strong>${escapeHTML(q.labelName || '—')}</strong></div>
+                        <div class="questionnaire-detail-box"><span>Кабинет (логин)</span><strong>${escapeHTML(q.userLogin || '—')}</strong></div>
+                        <div class="questionnaire-detail-box"><span>Текущая роль</span><strong>${escapeHTML(q.currentRoleName || q.currentRole || '—')}</strong></div>
+                        <div class="questionnaire-detail-box"><span>Согласие с правилами</span><strong>${q.consentAccepted ? 'Подтверждено ✓' : 'Нет'}</strong></div>
+                        <div class="questionnaire-detail-box"><span>Дата отправки</span><strong>${escapeHTML(created)}</strong></div>
+                    </div>
+                    <div class="questionnaire-detail-box" style="margin-bottom:18px;"><span>Соц. сети на лейбл</span><strong style="white-space:pre-wrap;font-weight:600;line-height:1.6;">${escapeHTML(q.socialLinks || '—')}</strong></div>
+                    <div class="questionnaire-detail-box" style="margin-bottom:18px;"><span>Почему решили заменить роль</span><strong style="white-space:pre-wrap;font-weight:600;line-height:1.6;">${escapeHTML(q.reason || q.description || '—')}</strong></div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
+                        <button class="btn-danger" onclick="setQuestionnaireStatus('${escapeAttr(q.id)}','Отклонена')">Отклонить</button>
+                        <button class="btn-success" onclick="approveRoleUpgradeQuestionnaire('${escapeAttr(q.id)}')">Принять и выдать роль Лейбл</button>
+                    </div>
+                </div>
+            </div>`);
+            return;
+        }
+
         document.body.insertAdjacentHTML('beforeend', `<div id="questionnaireDetailModal" class="overlay" style="z-index:10004; padding:24px; overflow-y:auto; align-items:flex-start;">
             <button type="button" class="kite-modal-close" onclick="closeQuestionnaireDetails()" aria-label="Закрыть">×</button>
             <div class="dialog questionnaire-dialog" style="margin:auto;">
@@ -144,6 +186,37 @@
                 </div>
             </div>
         </div>`);
+    }
+    async function approveRoleUpgradeQuestionnaire(id) {
+        const q = (appState.questionnaires || []).find(item => String(item.id) === String(id));
+        if(!q) return UI.alert('Ошибка', 'Анкета не найдена.');
+        const targetEmail = String(q.userEmail || q.email || '').toLowerCase().trim();
+        const user = (appState.users || []).find(u =>
+            (q.userId && String(u.id) === String(q.userId)) ||
+            (targetEmail && String(u.email || '').toLowerCase().trim() === targetEmail)
+        );
+        if(!user) {
+            return UI.alert('Кабинет не найден', 'Не удалось найти кабинет пользователя для смены роли.');
+        }
+        if(String(user.email || '').toLowerCase().trim() === String(ADMIN_EMAIL || '').toLowerCase().trim()) {
+            return UI.alert('Ошибка', 'Нельзя изменить роль главного администратора.');
+        }
+        user.role = 'Label';
+        if(q.labelName) user.labelName = String(q.labelName).trim();
+        q.status = 'Принята';
+        q.updatedAt = Date.now();
+        q.reviewedBy = currentUser ? currentUser.email : '';
+        try {
+            await db.ref('users/' + user.id).set(user);
+            await db.ref('questionnaires/' + q.id).set(q);
+            closeQuestionnaireDetails();
+            renderQuestionnaires();
+            if(currentSection === 'adminUsers' && typeof renderAdminUsers === 'function') renderAdminUsers();
+            UI.alert('Роль обновлена', `Кабинету <b>${escapeHTML(user.login || user.email)}</b> выдана роль <b>Лейбл</b>.`);
+        } catch(err) {
+            console.error(err);
+            UI.alert('Ошибка', 'Не удалось обновить роль кабинета в базе.');
+        }
     }
     function closeQuestionnaireDetails(){
         const modal = document.getElementById('questionnaireDetailModal');
@@ -201,6 +274,7 @@
                 mustChangePassword: true,
                 passwordChangedOnFirstLogin: false,
                 createdFromQuestionnaire: q.id,
+                lockedArtistName: (q.artistName || fullName || login).trim(),
                 createdAt: Date.now()
             };
             q.status = 'Принята';

@@ -18,7 +18,9 @@
                 userEmail: preserveExisting ? (existingRelease.userEmail || currentUser.email) : currentUser.email,
                 type: document.getElementById('r_type').value, 
                 title: document.getElementById('r_title').value || 'Без названия', 
-                artist: getMultiVal('r_artist_container') || currentUser.login, 
+                artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (getMultiVal('r_artist_container') || currentUser.login),
+                feat: (document.getElementById('r_feat') ? document.getElementById('r_feat').value.trim() : ''),
+                label: (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''), 
                 genre: document.getElementById('r_genre').value, 
                 year: document.getElementById('r_year').value, 
                 releaseDate: document.getElementById('r_releaseDate').value, 
@@ -62,8 +64,9 @@
         currentDraftId = null; 
         isDraftDirty = false; 
         document.querySelectorAll('.error-field').forEach(el => el.classList.remove('error-field'));
-        ['r_type','r_title','r_genre','r_upc','r_releaseDate','r_originalReleaseDate','r_comment'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
-        setMultiVal('r_artist_container', currentUser.login, 'Артист');
+        ['r_type','r_title','r_genre','r_upc','r_releaseDate','r_originalReleaseDate','r_comment','r_feat','r_label'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+        setMultiVal('r_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : currentUser.login, 'Артист');
+        if(typeof window.syncReleaseLabelField === 'function') window.syncReleaseLabelField(null);
         
         document.getElementById('coverPreview').src = ''; 
         document.getElementById('coverPreview').classList.add('hidden'); 
@@ -108,7 +111,9 @@
             document.getElementById('r_'+key).value = (key==='title' && r.title==='Без названия') ? '' : (r[key] || ''); 
         });
         
-        setMultiVal('r_artist_container', r.artist || '', 'Артист');
+        setMultiVal('r_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (r.artist || ''), 'Артист');
+        const rFeatEl = document.getElementById('r_feat'); if(rFeatEl) rFeatEl.value = r.feat || '';
+        if(typeof window.syncReleaseLabelField === 'function') window.syncReleaseLabelField(r);
         if(r && r.status === 'Отклонён' && currentUser.role !== 'Administrator') setTimeout(updateReleaseChangeComment, 0);
 
         if(r.coverFile) { 
@@ -308,7 +313,8 @@
             }
         }
 
-        setMultiVal('t_artist_container', t.artist || '', 'Артисты трека');
+        setMultiVal('t_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (t.artist || ''), 'Артист');
+        const tFeatEl = document.getElementById('t_feat'); if(tFeatEl) tFeatEl.value = t.feat || '';
         setMultiVal('t_author_container', t.author || '', 'Имя Фамилия');
         setMultiVal('t_comp_container', t.comp || '', 'Имя Фамилия');
 
@@ -321,7 +327,7 @@
         const reqFields = ['t_title', 't_lang', 't_lyrics']; let hasErr = false;
         reqFields.forEach(id => { const el = document.getElementById(id); if(!el.value) { el.classList.add('error-field'); hasErr = true; } });
         
-        const artist = getMultiVal('t_artist_container'); const author = getMultiVal('t_author_container'); const comp = getMultiVal('t_comp_container');
+        const artist = (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : getMultiVal('t_artist_container'); const author = getMultiVal('t_author_container'); const comp = getMultiVal('t_comp_container');
         const resolvedTrackType = getTrackTypeValue();
         const typeSelect = document.getElementById('t_type');
         if(!resolvedTrackType) {
@@ -360,7 +366,7 @@
         t.aiUsage = getAiUsageChecked('trackAiUsageBox');
         t.aiProofSubscription = aiProofState.needsSubscription ? aiProofState.subscriptionUrl : '';
         t.aiProofText = aiProofState.needsText ? aiProofState.textUrl : '';
-        t.artist = artist; t.author = author; t.comp = comp;
+        t.artist = artist; t.feat = (document.getElementById('t_feat') ? document.getElementById('t_feat').value.trim() : ''); t.author = author; t.comp = comp;
 
         t.isFilled = true; isDraftDirty = true;
         updateReleaseChangeComment();
@@ -425,7 +431,9 @@
                 userEmail: (existingRelease && isAdmin) ? existingRelease.userEmail : currentUser.email,
                 type,
                 title: document.getElementById('r_title').value,
-                artist: getMultiVal('r_artist_container'),
+                artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : getMultiVal('r_artist_container'),
+                feat: (document.getElementById('r_feat') ? document.getElementById('r_feat').value.trim() : ''),
+                label: (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''),
                 genre: document.getElementById('r_genre').value,
                 year: document.getElementById('r_year').value,
                 releaseDate: document.getElementById('r_releaseDate').value,
@@ -750,14 +758,14 @@ function renderCard(r, isAdmin) {
             <img src="${coverSrc}" class="release-cover-pro" alt="Обложка">
             <div class="release-main-pro">
                 <div class="release-title-pro">${escapeHTML(r.title || 'Без названия')}</div>
-                <div class="release-artist-pro">${escapeHTML(r.artist || '—')}</div>
+                <div class="release-artist-pro">${escapeHTML(typeof window.formatArtistWithFeat === 'function' ? window.formatArtistWithFeat(r.artist, r.feat) : (r.artist || '—'))}</div>
                 <div class="release-meta-grid">
                     <div class="release-meta-item"><div class="release-meta-label">UPC</div><div class="release-meta-value">${escapeHTML(r.upc || '—')}</div></div>
                     <div class="release-meta-item"><div class="release-meta-label">Дата создания</div><div class="release-meta-value">${escapeHTML(r.date || '—')}</div></div>
                     <div class="release-meta-item"><div class="release-meta-label">Дата релиза</div><div class="release-meta-value">${escapeHTML(formatReleaseDate(r.releaseDate))}</div></div>
                     <div class="release-meta-item"><div class="release-meta-label">Ориг. дата релиза</div><div class="release-meta-value">${escapeHTML(formatReleaseDate(r.originalReleaseDate))}</div></div>
                     <div class="release-meta-item"><div class="release-meta-label">Жанр</div><div class="release-meta-value">${escapeHTML(r.genre || '—')}</div></div>
-                    <div class="release-meta-item"><div class="release-meta-label">Треков</div><div class="release-meta-value">${tracks.length}</div></div>
+                    <div class="release-meta-item"><div class="release-meta-label">Треков</div><div class="release-meta-value">${tracks.length}</div></div>${r.label ? `<div class="release-meta-item"><div class="release-meta-label">Лейбл</div><div class="release-meta-value">${escapeHTML(r.label)}</div></div>` : ''}
                     ${metaAdmin}
                     <div class="release-meta-item"><div class="release-meta-label">Статус</div><div class="release-meta-value">${status}</div></div>
                 </div>

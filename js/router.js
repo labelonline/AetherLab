@@ -16,7 +16,9 @@
         karaoke: '/lyrics-karaoke',
         promoLinks: '/promo-links',
         questionnaires: '/questionnaires',
-        financialReports: '/financial-reports'
+        financialReports: '/financial-reports',
+        cabinetRole: '/cabinet-role',
+        artists: '/artists'
     };
 
     const catalogRoutes = {
@@ -96,7 +98,7 @@
 
     function kiteIsArtist() {
         const u = getAetherUser();
-        return !!(u && u.role === 'Artist');
+        return !!(u && u.role !== 'Administrator');
     }
 
     function kiteIsAdmin() {
@@ -191,7 +193,7 @@
             <div class="kite-access-404-card">
                 <div class="kite-access-404-code">404</div>
                 <h1>Страница не найдена</h1>
-                <p>Эта страница недоступна для кабинета артиста.</p>
+                <p>Эта страница недоступна для вашего кабинета.</p>
                 <button type="button" id="kiteAccess404HomeBtn">Вернуться домой</button>
             </div>
         `;
@@ -259,6 +261,8 @@
         '/karaoke': () => nav('karaoke'),
         '/promo-links': () => nav('promoLinks'),
         '/questionnaires': () => nav('questionnaires'),
+        '/cabinet-role': () => nav('cabinetRole'),
+        '/artists': () => nav('artists'),
         '/financial-reports': () => {
             if (typeof window.openFinancialReports === 'function') {
                 window.openFinancialReports();

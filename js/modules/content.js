@@ -14,6 +14,8 @@
         if(currentSection === 'adminChats') renderAdminChatList();
         if(currentSection === 'karaoke') renderKaraoke();
         if(currentSection === 'promoLinks') renderPromoLinks();
+        if(currentSection === 'cabinetRole' && typeof renderCabinetRole === 'function') renderCabinetRole();
+        if(currentSection === 'artists' && typeof renderArtistsSection === 'function') renderArtistsSection();
     }
     function escapeHTML(value) {
         return String(value ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));

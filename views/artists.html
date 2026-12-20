@@ -1,0 +1,62 @@
+<div class="view-section hidden" id="sec-artists">
+<div class="aether-new-badge-row">
+<span class="aether-new-badge">NEW</span>
+<span class="text-sm" id="artistsSectionSubtitle">Профили артистов вашего кабинета</span>
+</div>
+<div class="artists-toolbar">
+<input class="artists-search" id="searchArtistsInput" oninput="renderArtistsSection()" placeholder="Поиск артиста..." type="text"/>
+<button class="btn-primary" id="btnAddArtist" onclick="handleAddArtistClick()" type="button">+ Добавить артиста</button>
+</div>
+<div class="artists-grid" id="artistsGrid"></div>
+
+<div class="overlay hidden" id="artistEditModal" onclick="if(event.target.id==='artistEditModal') closeArtistEditModal()" style="z-index:10005;padding:20px;overflow-y:auto;align-items:flex-start;">
+<div class="dialog" style="max-width:560px;width:100%;margin:auto;position:relative;text-align:left;">
+<button aria-label="Закрыть" class="artist-notice-close" onclick="closeArtistEditModal()" type="button">×</button>
+<h3 id="artistEditModalTitle" style="margin:0 0 18px;font-size:21px;">Редактировать артиста</h3>
+<div class="artist-photo-editor">
+<div class="artist-photo-preview" id="ap_photo_preview">A</div>
+<div style="display:flex;flex-direction:column;gap:8px;">
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn-outline" onclick="document.getElementById('ap_photo_input').click()" style="padding:8px 14px;font-size:13px;" type="button">Загрузить фото</button>
+<button class="btn-outline hidden" id="ap_photo_remove_btn" onclick="clearArtistPhotoUpload()" style="padding:8px 14px;font-size:13px;color:var(--danger);" type="button">Удалить фото</button>
+</div>
+<span class="text-sm" style="font-size:11.5px;">JPG, PNG или WebP</span>
+<input accept="image/*" class="hidden" id="ap_photo_input" onchange="handleArtistPhotoSelect(this)" type="file"/>
+</div>
+</div>
+<div class="form-group">
+<label>Имя артиста <span class="req-star">*</span></label>
+<input id="ap_name" placeholder="Псевдоним артиста" type="text"/>
+<div class="text-sm hidden" id="ap_name_locked_hint" style="margin-top:6px;font-size:12px;color:#94a3b8;">Имя артиста нельзя изменить в кабинете с ролью Артист.</div>
+</div>
+<div class="form-group">
+<label>Описание артиста</label>
+<textarea id="ap_description" placeholder="Краткая биография или описание артиста..." rows="3"></textarea>
+</div>
+<div class="form-group">
+<label>Почта</label>
+<input id="ap_email" placeholder="artist@example.com" type="email"/>
+</div>
+<div style="margin:14px 0 8px;font-size:13px;font-weight:700;color:#cbd5e1;">Соц. сети (по желанию)</div>
+<div class="artist-socials-grid">
+<div class="form-group"><label>Telegram</label><input id="ap_telegram" placeholder="https://t.me/... или @username" type="text"/></div>
+<div class="form-group"><label>TikTok</label><input id="ap_tiktok" placeholder="https://tiktok.com/@..." type="text"/></div>
+<div class="form-group"><label>YouTube</label><input id="ap_youtube" placeholder="https://youtube.com/@..." type="text"/></div>
+<div class="form-group"><label>Instagram</label><input id="ap_instagram" placeholder="https://instagram.com/..." type="text"/></div>
+<div class="form-group"><label>Genius</label><input id="ap_genius" placeholder="https://genius.com/artists/..." type="text"/></div>
+<div class="form-group"><label>Website</label><input id="ap_website" placeholder="https://..." type="text"/></div>
+</div>
+<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;">
+<button class="btn-outline" onclick="closeArtistEditModal()" type="button">Отмена</button>
+<button class="btn-primary" onclick="saveArtistProfileForm()" type="button">Сохранить</button>
+</div>
+</div>
+</div>
+
+<div class="overlay hidden" id="artistNoticeModal" onclick="if(event.target.id==='artistNoticeModal') closeArtistNoticeModal()" style="z-index:10006;padding:20px;">
+<div class="dialog artist-notice-dialog">
+<button aria-label="Закрыть" class="artist-notice-close" onclick="closeArtistNoticeModal()" type="button">×</button>
+<div class="artist-notice-text" id="artistNoticeText"></div>
+</div>
+</div>
+</div>
