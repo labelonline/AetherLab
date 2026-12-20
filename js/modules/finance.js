@@ -538,7 +538,7 @@
         document.querySelectorAll('.sidebar .menu-btn').forEach(b=>b.classList.remove('active'));
         const btn=document.getElementById('btn-financialReports'); if(btn) btn.classList.add('active');
         const title=document.getElementById('pageTitle'); if(title) title.textContent=ft('title');
-        renderFinancialReports(); syncFinanceNav();
+        renderFinancialReports(); syncFinanceNav(); if(!window.__kiteRouteOpening && typeof window.setAetherLabPath==='function'){ window.setAetherLabPath('/financial-reports'); }
         if(window.innerWidth<=768){const sidebar=document.querySelector('.sidebar');if(sidebar)sidebar.classList.remove('open');}
     };
 

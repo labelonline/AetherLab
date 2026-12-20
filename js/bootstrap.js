@@ -2,8 +2,10 @@
     'use strict';
     const root=document.getElementById('aether-root');
     const viewNames=['overview','catalog','userChat','news','guide','karaoke','promoLinks','financialReports','adminChats','newRelease','trackEdit','adminContent','questionnaires','adminUsers','adminReleases','adminDeleted'];
-    async function get(path){ const r=await fetch(path,{cache:'no-cache'}); if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`); return r.text(); }
-    function loadScript(src){ return new Promise((resolve,reject)=>{ const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error(`Не удалось загрузить ${src}`));document.body.appendChild(s); }); }
+    const BASE_PATH = location.hostname === 'labelonline.github.io' ? '/AetherLab/' : '/';
+    function withBase(path){ return /^https?:\/\//i.test(path) || path.startsWith('/') ? path : BASE_PATH + path; }
+    async function get(path){ const full=withBase(path); const r=await fetch(full+(full.includes('?')?'&':'?')+'v=20261220-routes1',{cache:'no-store'}); if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`); return r.text(); }
+    function loadScript(src){ return new Promise((resolve,reject)=>{ const s=document.createElement('script');const full=withBase(src);s.src=full+(full.includes('?')?'&':'?')+'v=20261220-routes1';s.onload=resolve;s.onerror=()=>reject(new Error(`Не удалось загрузить ${src}`));document.body.appendChild(s); }); }
     try{
         const [globalHtml,sidebarHtml,footerHtml,...views]=await Promise.all([get('partials/global.html'),get('partials/sidebar.html'),get('partials/seo-footer.html'),...viewNames.map(v=>get(`views/${v}.html`))]);
         root.innerHTML=globalHtml;

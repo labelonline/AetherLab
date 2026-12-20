@@ -221,6 +221,7 @@
     }
     window.navSupport = function(tab){
         supportActiveTab = tab === 'tickets' ? 'tickets' : 'qa';
+        window.__aetherSupportTab = supportActiveTab;
         supportQuestionId = null;
         supportTicketId = null;
         setNavMenuState('support', true);
@@ -231,12 +232,18 @@
     };
     function setSupportPath(tab){
         const path = tab === 'tickets' ? '/support-ticket' : '/support';
+        window.__aetherSupportTab = tab === 'tickets' ? 'tickets' : 'qa';
         try { sessionStorage.setItem('aetherlab_last_route_v1', path); } catch(e) {}
-        const isCustomDomain = location.hostname === 'xn--80aadoa0b8ao1a.online' || location.hostname === 'www.xn--80aadoa0b8ao1a.online';
-        const isGithubHost = location.hostname === 'labelonline.github.io';
-        const basePath = isGithubHost ? '/AetherLab/' : '/';
-        if(!window.__kiteRouteOpening && (isCustomDomain || isGithubHost) && location.pathname !== basePath) {
-            try { history.replaceState({ kitePath:path }, '', basePath); } catch(e) {}
+        if (!window.__kiteRouteOpening) {
+            if (typeof window.setAetherLabPath === 'function') {
+                window.setAetherLabPath(path);
+            } else {
+                const isGithubHost = location.hostname === 'labelonline.github.io';
+                const targetUrl = (isGithubHost ? '/AetherLab' : '') + path;
+                if (location.pathname !== targetUrl) {
+                    try { history.pushState({ kitePath: path }, '', targetUrl); } catch(e) {}
+                }
+            }
         }
     }
     function renderSupport(){
