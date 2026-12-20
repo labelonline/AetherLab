@@ -6,7 +6,7 @@
     const copy = {
         ru:{
             morning:'Доброе утро',day:'Добрый день',evening:'Добрый вечер',night:'Доброй ночи',
-            subtitle:'Вот что сейчас происходит с вашим каталогом. Данные обновляются вместе с Firebase.',
+            subtitle:'Вот что сейчас происходит с вашим каталогом.',
             synced:'Время Firebase',local:'Локальное время',total:'Всего релизов',moderation:'На модерации',approved:'Принято',fix:'Требует исправления',
             totalNote:'включая черновики',moderationNote:'ожидают проверки',approvedNote:'приняты модерацией',fixNote:'нужно исправить',
             next:'Следующий релиз',nextCaption:'Ближайший принятый релиз по дате выхода.',catalog:'Весь каталог',attention:'Требует внимания',attentionCaption:'Задачи, которые можно закрыть прямо сейчас.',
@@ -19,7 +19,7 @@
         },
         en:{
             morning:'Good morning',day:'Good afternoon',evening:'Good evening',night:'Good night',
-            subtitle:'Here is what is happening with your catalog right now. Data updates with Firebase.',
+            subtitle:'Here is what is happening with your catalog right now.',
             synced:'Firebase time',local:'Local time',total:'Total releases',moderation:'In moderation',approved:'Approved',fix:'Needs changes',
             totalNote:'including drafts',moderationNote:'waiting for review',approvedNote:'approved by moderation',fixNote:'requires changes',
             next:'Next release',nextCaption:'Nearest approved release by release date.',catalog:'Full catalog',attention:'Needs attention',attentionCaption:'Tasks you can act on right now.',
@@ -32,7 +32,7 @@
         },
         uk:{
             morning:'Доброго ранку',day:'Добрий день',evening:'Добрий вечір',night:'Доброї ночі',
-            subtitle:'Ось що зараз відбувається з вашим каталогом. Дані оновлюються разом із Firebase.',
+            subtitle:'Ось що зараз відбувається з вашим каталогом.',
             synced:'Час Firebase',local:'Локальний час',total:'Усього релізів',moderation:'На модерації',approved:'Прийнято',fix:'Потребує виправлень',
             totalNote:'разом із чернетками',moderationNote:'очікують перевірки',approvedNote:'прийняті модерацією',fixNote:'потрібно виправити',
             next:'Наступний реліз',nextCaption:'Найближчий прийнятий реліз за датою виходу.',catalog:'Увесь каталог',attention:'Потребує уваги',attentionCaption:'Завдання, які можна закрити прямо зараз.',
