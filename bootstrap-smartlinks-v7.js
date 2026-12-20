@@ -2,7 +2,9 @@
     'use strict';
     const root=document.getElementById('aether-root');
     const BUILD_VERSION='20260930-smartlinks-7';
-    function versioned(path){ const join=String(path).includes('?')?'&':'?'; return `${path}${join}v=${encodeURIComponent(BUILD_VERSION)}`; }
+    const BASE_PATH = location.hostname === 'labelonline.github.io' ? '/AetherLab/' : '/';
+    function withBase(path){ return /^https?:\/\//i.test(path) || path.startsWith('/') ? path : BASE_PATH + path; }
+    function versioned(path){ const full=withBase(String(path)); const join=full.includes('?')?'&':'?'; return `${full}${join}v=${encodeURIComponent(BUILD_VERSION)}`; }
     const viewNames=['overview','catalog','userChat','news','guide','karaoke','promoLinks','financialReports','adminChats','newRelease','trackEdit','adminContent','questionnaires','adminUsers','adminReleases','adminDeleted'];
     async function get(path){ const r=await fetch(versioned(path),{cache:'no-store'}); if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`); return r.text(); }
     function loadScript(src){ return new Promise((resolve,reject)=>{ const s=document.createElement('script');s.src=versioned(src);s.onload=resolve;s.onerror=()=>reject(new Error(`Не удалось загрузить ${src}`));document.body.appendChild(s); }); }

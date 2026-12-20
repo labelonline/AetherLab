@@ -295,12 +295,29 @@
     }
 
     function ensureBaseAddress(){
-        const isCustomDomain = location.hostname === 'xn--80aadoa0b8ao1a.online' || location.hostname === 'www.xn--80aadoa0b8ao1a.online';
+        // Address bar routing is managed by router.js so section URLs stay intact.
+    }
+
+    function reloadPreservingRoute(){
         const isGithubPages = location.hostname === 'labelonline.github.io';
-        if(!isCustomDomain && !isGithubPages) return;
         const basePath = isGithubPages ? '/AetherLab/' : '/';
-        if(location.pathname !== basePath || location.search || location.hash){
-            try { history.replaceState(history.state || null,'',basePath); } catch(e) {}
+        let route = '';
+        try {
+            const params = new URLSearchParams(location.search || '');
+            route = params.get('__route') || '';
+        } catch(e) {}
+        if(!route){
+            let p = String(location.pathname || '/').replace(/\/+$/, '') || '/';
+            if(isGithubPages && p.indexOf('/AetherLab/') === 0) p = '/' + p.slice('/AetherLab/'.length);
+            if(p && p !== '/' && p !== '/AetherLab' && p !== '/index.html') route = p;
+        }
+        if(!route){
+            try { route = sessionStorage.getItem(ROUTE_KEY) || ''; } catch(e) {}
+        }
+        if(route && route !== '/'){
+            location.replace(location.origin + basePath + '?__route=' + encodeURIComponent(route));
+        } else {
+            location.replace(location.origin + basePath);
         }
     }
 
@@ -322,7 +339,7 @@
             b.addEventListener('click', function(ev){
                 ev.stopPropagation();
                 saveLanguage(lang);
-                location.replace(BASE_URL);
+                reloadPreservingRoute();
             });
             menu.appendChild(b);
         });
@@ -361,8 +378,7 @@
         confirm.addEventListener('click', function(){
             if(!selectedFirstLanguage) return;
             saveLanguage(selectedFirstLanguage);
-            try { sessionStorage.removeItem(ROUTE_KEY); } catch(e) {}
-            location.replace(BASE_URL);
+            reloadPreservingRoute();
         });
     }
 
@@ -395,7 +411,7 @@
         switchLanguage: function(lang){
             if(!/^(ru|en|uk)$/.test(lang)) return;
             saveLanguage(lang);
-            location.replace(BASE_URL);
+            reloadPreservingRoute();
         }
     };
 

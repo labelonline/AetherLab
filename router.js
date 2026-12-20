@@ -1,4 +1,3 @@
-
 (function () {
     const sectionRoutes = {
         overview: '/dashboard',
@@ -12,10 +11,12 @@
         adminChats: '/support',
         adminUsers: '/cabinets',
         adminReleases: '/admin-releases',
+        adminDeleted: '/deleted',
         adminContent: '/content-manager',
         karaoke: '/lyrics-karaoke',
         promoLinks: '/promo-links',
-        questionnaires: '/questionnaires'
+        questionnaires: '/questionnaires',
+        financialReports: '/financial-reports'
     };
 
     const catalogRoutes = {
@@ -29,6 +30,7 @@
         '/cabinets',
         '/questionnaires',
         '/admin-releases',
+        '/deleted',
         '/content-manager',
         '/activity-log'
     ]);
@@ -37,29 +39,69 @@
         'adminUsers',
         'questionnaires',
         'adminReleases',
+        'adminDeleted',
         'adminContent',
         'activityLog'
     ]);
 
-    const AETHERLAB_IS_CUSTOM_DOMAIN = location.hostname === 'xn--80aadoa0b8ao1a.online' || location.hostname === 'www.xn--80aadoa0b8ao1a.online';
     const AETHERLAB_IS_GITHUB_HOST = location.hostname === 'labelonline.github.io';
-    const AETHERLAB_BASE_PATH = AETHERLAB_IS_GITHUB_HOST ? '/AetherLab/' : '/';
+    const AETHERLAB_BASE_PREFIX = AETHERLAB_IS_GITHUB_HOST ? '/AetherLab' : '';
     const AETHERLAB_ROUTE_KEY = 'aetherlab_last_route_v1';
+    let initialRouteOpened = false;
+
+    function getAetherUser() {
+        try { return typeof currentUser !== 'undefined' ? currentUser : null; } catch (e) { return null; }
+    }
+
+    function getAetherSection() {
+        try { return typeof currentSection !== 'undefined' ? currentSection : ''; } catch (e) { return ''; }
+    }
 
     function normalizeAetherLabPath(path) {
-        path = String(path || '/').split('?')[0].split('#')[0];
-        if(path === '/' || path === '/AetherLab' || path === '/AetherLab/') return '/dashboard';
-        if(path.indexOf('/AetherLab/') === 0) path = '/' + path.slice('/AetherLab/'.length);
-        path = path.replace(/\/$/, '') || '/';
+        path = String(path || '/').split('?')[0].split('#')[0].trim();
+        if (!path || path === '/' || path === '/AetherLab' || path === '/AetherLab/' || path === '/index.html' || path === '/AetherLab/index.html') {
+            return '/dashboard';
+        }
+        if (path.indexOf('/AetherLab/') === 0) {
+            path = '/' + path.slice('/AetherLab/'.length);
+        }
+        if (!path.startsWith('/')) {
+            path = '/' + path;
+        }
+        path = path.replace(/\/+$/, '') || '/dashboard';
         return path;
     }
 
+    function buildBrowserUrl(routePath) {
+        const clean = normalizeAetherLabPath(routePath);
+        return AETHERLAB_BASE_PREFIX + clean;
+    }
+
+    function extractIncomingRoute() {
+        try {
+            const params = new URLSearchParams(location.search || '');
+            const redirected = params.get('__route');
+            if (redirected) {
+                return { path: normalizeAetherLabPath(redirected), fromUrl: true };
+            }
+        } catch (e) {}
+
+        const rawPath = String(location.pathname || '/').replace(/\/+$/, '') || '/';
+        const isRoot = rawPath === '/' || rawPath === '/AetherLab' || rawPath === '/index.html' || rawPath === '/AetherLab/index.html';
+        if (!isRoot) {
+            return { path: normalizeAetherLabPath(rawPath), fromUrl: true };
+        }
+        return { path: '', fromUrl: false };
+    }
+
     function kiteIsArtist() {
-        return !!(currentUser && currentUser.role === 'Artist');
+        const u = getAetherUser();
+        return !!(u && u.role === 'Artist');
     }
 
     function kiteIsAdmin() {
-        return !!(currentUser && currentUser.role === 'Administrator');
+        const u = getAetherUser();
+        return !!(u && u.role === 'Administrator');
     }
 
     function ensureAetherLabAccess404Styles() {
@@ -150,7 +192,7 @@
                 <div class="kite-access-404-code">404</div>
                 <h1>Страница не найдена</h1>
                 <p>Эта страница недоступна для кабинета артиста.</p>
-                <button type="button" id="kiteAccess404HomeBtn">Вернутся домой</button>
+                <button type="button" id="kiteAccess404HomeBtn">Вернуться домой</button>
             </div>
         `;
 
@@ -176,24 +218,57 @@
     const pathToAction = {
         '/': () => nav('overview'),
         '/dashboard': () => nav('overview'),
-        '/calendar': () => nav('releaseCalendar'),
-        '/release': () => nav('releaseHub'),
-        '/activity-log': () => nav('activityLog'),
+        '/calendar': () => {
+            if (document.getElementById('sec-releaseCalendar')) nav('releaseCalendar');
+            else nav('overview');
+        },
+        '/release': () => {
+            if (document.getElementById('sec-releaseHub') && window.currentReleaseHubId) nav('releaseHub');
+            else navCatalog('all');
+        },
+        '/activity-log': () => {
+            if (document.getElementById('sec-activityLog')) nav('activityLog');
+            else nav('overview');
+        },
         '/new-release': () => startNewRelease(),
+        '/catalog': () => navCatalog('all'),
         '/releases': () => navCatalog('all'),
         '/drafts': () => navCatalog('drafts'),
         '/moderation': () => navCatalog('mod'),
         '/fixes': () => navCatalog('fix'),
         '/news': () => nav('news'),
         '/instruction': () => nav('guide'),
-        '/support': () => { if (typeof supportSetTab === 'function') supportSetTab('qa'); nav(kiteIsAdmin() ? 'adminChats' : 'userChat'); },
-        '/support-ticket': () => { if (typeof supportSetTab === 'function') supportSetTab('tickets'); nav(kiteIsAdmin() ? 'adminChats' : 'userChat'); },
+        '/support': () => {
+            window.__aetherSupportTab = 'qa';
+            if (typeof supportSetTab === 'function') supportSetTab('qa');
+            nav(kiteIsAdmin() ? 'adminChats' : 'userChat');
+        },
+        '/support-ticket': () => {
+            window.__aetherSupportTab = 'tickets';
+            if (typeof supportSetTab === 'function') supportSetTab('tickets');
+            nav(kiteIsAdmin() ? 'adminChats' : 'userChat');
+        },
         '/cabinets': () => nav('adminUsers'),
         '/admin-releases': () => nav('adminReleases'),
+        '/deleted': () => {
+            if (document.getElementById('sec-adminDeleted')) nav('adminDeleted');
+            else nav('adminReleases');
+        },
         '/content-manager': () => nav('adminContent'),
         '/lyrics-karaoke': () => nav('karaoke'),
+        '/karaoke': () => nav('karaoke'),
         '/promo-links': () => nav('promoLinks'),
-        '/questionnaires': () => nav('questionnaires')
+        '/questionnaires': () => nav('questionnaires'),
+        '/financial-reports': () => {
+            if (typeof window.openFinancialReports === 'function') {
+                window.openFinancialReports();
+                if (getAetherSection() !== 'financialReports') {
+                    nav('overview', true);
+                }
+            } else {
+                nav('overview');
+            }
+        }
     };
 
     function setAetherLabPath(path, replace = false) {
@@ -204,32 +279,59 @@
             return;
         }
 
-        try { sessionStorage.setItem(AETHERLAB_ROUTE_KEY, path); } catch(e) {}
+        try { sessionStorage.setItem(AETHERLAB_ROUTE_KEY, path); } catch (e) {}
 
-        // GitHub Pages does not provide an SPA fallback for /dashboard, /news, etc.
-        // Keep the public address fixed at the base path so refresh never becomes a 404.
-        if((AETHERLAB_IS_CUSTOM_DOMAIN || AETHERLAB_IS_GITHUB_HOST) && location.pathname !== AETHERLAB_BASE_PATH) {
-            try { history.replaceState({ kitePath:path }, '', AETHERLAB_BASE_PATH); } catch(e) {}
+        const targetUrl = buildBrowserUrl(path);
+        const currentUrl = location.pathname + location.search;
+        if (currentUrl !== targetUrl) {
+            try {
+                if (replace) history.replaceState({ kitePath: path }, '', targetUrl);
+                else history.pushState({ kitePath: path }, '', targetUrl);
+            } catch (e) {}
         }
     }
 
-    function openCurrentPath() {
-        let path = '';
-        try { path = sessionStorage.getItem(AETHERLAB_ROUTE_KEY) || ''; } catch(e) {}
-
-        if(!path) {
-            const legacyPath = normalizeAetherLabPath(location.pathname);
-            path = pathToAction[legacyPath] ? legacyPath : '/dashboard';
+    function syncInitialBrowserUrl() {
+        const incoming = extractIncomingRoute();
+        if (incoming.fromUrl && incoming.path && pathToAction[incoming.path]) {
+            try { sessionStorage.setItem(AETHERLAB_ROUTE_KEY, incoming.path); } catch (e) {}
+            const targetUrl = buildBrowserUrl(incoming.path);
+            if (location.pathname + location.search !== targetUrl) {
+                try { history.replaceState({ kitePath: incoming.path }, '', targetUrl); } catch (e) {}
+            }
         }
-        path = normalizeAetherLabPath(path);
-        if(!pathToAction[path]) path = '/dashboard';
+    }
 
-        try { sessionStorage.setItem(AETHERLAB_ROUTE_KEY, path); } catch(e) {}
-        if((AETHERLAB_IS_CUSTOM_DOMAIN || AETHERLAB_IS_GITHUB_HOST) && location.pathname !== AETHERLAB_BASE_PATH) {
-            try { history.replaceState({ kitePath:path }, '', AETHERLAB_BASE_PATH); } catch(e) {}
+    function openCurrentPath(options) {
+        patchNavigation();
+        const fromPopState = !!(options && options.fromPopState);
+        let path = '';
+
+        if (fromPopState) {
+            path = normalizeAetherLabPath(location.pathname);
+        } else {
+            const incoming = extractIncomingRoute();
+            if (incoming.fromUrl && incoming.path && pathToAction[incoming.path]) {
+                path = incoming.path;
+            } else {
+                path = '/dashboard';
+            }
+        }
+
+        path = normalizeAetherLabPath(path);
+        if (!pathToAction[path]) path = '/dashboard';
+
+        try { sessionStorage.setItem(AETHERLAB_ROUTE_KEY, path); } catch (e) {}
+
+        if (!fromPopState) {
+            const targetUrl = buildBrowserUrl(path);
+            if (location.pathname + location.search !== targetUrl) {
+                try { history.replaceState({ kitePath: path }, '', targetUrl); } catch (e) {}
+            }
         }
 
         if (kiteIsArtist() && adminOnlyPaths.has(path)) {
+            initialRouteOpened = true;
             showAetherLabAccess404();
             return;
         }
@@ -238,6 +340,7 @@
 
         const action = pathToAction[path] || pathToAction['/dashboard'];
 
+        initialRouteOpened = true;
         window.__kiteRouteOpening = true;
         try {
             action();
@@ -259,12 +362,17 @@
                 hideAetherLabAccess404();
 
                 const result = oldNav.apply(this, arguments);
-                if (!window.__kiteRouteOpening && sectionRoutes[section]) {
-                    setAetherLabPath(sectionRoutes[section]);
+                if (!window.__kiteRouteOpening && sectionRoutes[section] && getAetherSection() === section) {
+                    let targetRoute = sectionRoutes[section];
+                    if ((section === 'userChat' || section === 'adminChats') && window.__aetherSupportTab === 'tickets') {
+                        targetRoute = '/support-ticket';
+                    }
+                    setAetherLabPath(targetRoute);
                 }
                 return result;
             };
             window.nav.__kitePatched = true;
+            try { nav = window.nav; } catch (e) {}
         }
 
         if (typeof window.navCatalog === 'function' && !window.navCatalog.__kitePatched) {
@@ -273,12 +381,13 @@
                 hideAetherLabAccess404();
 
                 const result = oldNavCatalog.apply(this, arguments);
-                if (!window.__kiteRouteOpening && catalogRoutes[type]) {
+                if (!window.__kiteRouteOpening && catalogRoutes[type] && getAetherSection() === 'catalog') {
                     setAetherLabPath(catalogRoutes[type]);
                 }
                 return result;
             };
             window.navCatalog.__kitePatched = true;
+            try { navCatalog = window.navCatalog; } catch (e) {}
         }
 
         if (typeof window.startNewRelease === 'function' && !window.startNewRelease.__kitePatched) {
@@ -287,29 +396,59 @@
                 hideAetherLabAccess404();
 
                 const result = oldStartNewRelease.apply(this, arguments);
-                if (!window.__kiteRouteOpening) {
+                if (!window.__kiteRouteOpening && getAetherSection() === 'newRelease') {
                     setAetherLabPath('/new-release');
                 }
                 return result;
             };
             window.startNewRelease.__kitePatched = true;
+            try { startNewRelease = window.startNewRelease; } catch (e) {}
+        }
+
+        if (typeof window.openFinancialReports === 'function' && !window.openFinancialReports.__kitePatched) {
+            const oldOpenFinance = window.openFinancialReports;
+            window.openFinancialReports = function () {
+                hideAetherLabAccess404();
+
+                const result = oldOpenFinance.apply(this, arguments);
+                if (!window.__kiteRouteOpening && getAetherSection() === 'financialReports') {
+                    setAetherLabPath('/financial-reports');
+                }
+                return result;
+            };
+            window.openFinancialReports.__kitePatched = true;
+            try { openFinancialReports = window.openFinancialReports; } catch (e) {}
         }
     }
 
+    syncInitialBrowserUrl();
+    window.setAetherLabPath = setAetherLabPath;
     window.openAetherLabCurrentPath = openCurrentPath;
-    window.addEventListener('popstate', openCurrentPath);
+    window.addEventListener('popstate', function () {
+        if (getAetherUser()) {
+            openCurrentPath({ fromPopState: true });
+        }
+    });
 
     function bootAetherRouter() {
         patchNavigation();
+        let ticks = 0;
         const routeTimer = setInterval(function () {
+            ticks++;
             patchNavigation();
             const app = document.getElementById('appView');
             if (app && !app.classList.contains('hidden')) {
-                clearInterval(routeTimer);
-                openCurrentPath();
+                if (!initialRouteOpened) {
+                    openCurrentPath();
+                }
+                if (window.openFinancialReports && window.openFinancialReports.__kitePatched) {
+                    clearInterval(routeTimer);
+                }
             }
+            if (ticks > 100) clearInterval(routeTimer);
         }, 300);
     }
-    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAetherRouter);
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootAetherRouter);
     else bootAetherRouter();
 })();

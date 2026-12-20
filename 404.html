@@ -6,31 +6,42 @@
 <meta name="robots" content="noindex">
 <title>AetherLab</title>
 <script>
-(function(){
-    var base = 'https://xn--80aadoa0b8ao1a.online/';
-    var path = location.pathname || '';
-    var rel = path.indexOf('/AetherLab/') === 0 ? path.slice('/AetherLab/'.length) : path.replace(/^\/+/, '');
+(function () {
+    var isGithubHost = location.hostname === 'labelonline.github.io';
+    var basePath = isGithubHost ? '/AetherLab/' : '/';
+    var baseUrl = location.origin + basePath;
+    var path = location.pathname || '/';
+
+    var rel = path.indexOf('/AetherLab/') === 0
+        ? path.slice('/AetherLab/'.length)
+        : path.replace(/^\/+/, '');
 
     // Friendly Smart Link aliases. GitHub Pages cannot create dynamic subdomains,
     // so these aliases are converted to the real 200-page smartlink.html.
     var smartMatch = rel.match(/^(?:s|smart)\/([^/]+)\/?$/i);
     if (smartMatch && smartMatch[1]) {
-        location.replace(base + 'smartlink.html?id=' + encodeURIComponent(decodeURIComponent(smartMatch[1])));
+        location.replace(baseUrl + 'smartlink.html?id=' + encodeURIComponent(decodeURIComponent(smartMatch[1])));
         return;
     }
 
     var known = new Set([
-        '/dashboard','/calendar','/release','/activity-log','/new-release','/releases','/drafts','/moderation','/fixes',
-        '/news','/instruction','/support','/support-ticket','/cabinets',
-        '/admin-releases','/deleted','/content-manager','/lyrics-karaoke',
-        '/promo-links','/questionnaires','/financial-reports'
+        '/dashboard', '/catalog', '/calendar', '/release', '/activity-log',
+        '/new-release', '/releases', '/drafts', '/moderation', '/fixes',
+        '/news', '/instruction', '/support', '/support-ticket', '/cabinets',
+        '/admin-releases', '/deleted', '/content-manager', '/lyrics-karaoke',
+        '/karaoke', '/promo-links', '/questionnaires', '/financial-reports'
     ]);
+
+    var normalized = ('/' + rel).replace(/\/+$/, '') || '/dashboard';
+    if (!known.has(normalized)) {
+        normalized = '/dashboard';
+    }
+
     try {
-        var p = '/' + rel;
-        p = p.replace(/\/$/, '') || '/dashboard';
-        if(known.has(p)) sessionStorage.setItem('aetherlab_last_route_v1', p);
-    } catch(e) {}
-    location.replace(base);
+        sessionStorage.setItem('aetherlab_last_route_v1', normalized);
+    } catch (e) {}
+
+    location.replace(baseUrl + '?__route=' + encodeURIComponent(normalized) + (location.hash || ''));
 })();
 </script>
 </head>
