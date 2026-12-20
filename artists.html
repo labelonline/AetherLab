@@ -9,9 +9,9 @@
 </div>
 <div class="artists-grid" id="artistsGrid"></div>
 
-<div class="overlay hidden" id="artistEditModal" onclick="if(event.target.id==='artistEditModal') closeArtistEditModal()" style="z-index:10005;padding:20px;overflow-y:auto;align-items:flex-start;">
+<div class="overlay hidden" id="artistEditModal" onclick="if(event.target.id==='artistEditModal') closeArtistEditModal()" style="z-index:10005;padding:24px;overflow-y:auto;align-items:flex-start;">
+<button aria-label="Закрыть" class="kite-modal-close" onclick="closeArtistEditModal()" type="button">×</button>
 <div class="dialog" style="max-width:560px;width:100%;margin:auto;position:relative;text-align:left;">
-<button aria-label="Закрыть" class="artist-notice-close" onclick="closeArtistEditModal()" type="button">×</button>
 <h3 id="artistEditModalTitle" style="margin:0 0 18px;font-size:21px;">Редактировать артиста</h3>
 <div class="artist-photo-editor">
 <div class="artist-photo-preview" id="ap_photo_preview">A</div>
@@ -53,9 +53,9 @@
 </div>
 </div>
 
-<div class="overlay hidden" id="artistNoticeModal" onclick="if(event.target.id==='artistNoticeModal') closeArtistNoticeModal()" style="z-index:10006;padding:20px;">
+<div class="overlay hidden" id="artistNoticeModal" onclick="if(event.target.id==='artistNoticeModal') closeArtistNoticeModal()" style="z-index:10006;padding:24px;">
+<button aria-label="Закрыть" class="kite-modal-close" onclick="closeArtistNoticeModal()" type="button">×</button>
 <div class="dialog artist-notice-dialog">
-<button aria-label="Закрыть" class="artist-notice-close" onclick="closeArtistNoticeModal()" type="button">×</button>
 <div class="artist-notice-text" id="artistNoticeText"></div>
 </div>
 </div>

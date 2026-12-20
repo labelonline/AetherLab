@@ -2,6 +2,7 @@
   <div id="releaseHubRoot"></div>
 </div>
 <div class="overlay hidden" id="releaseModerationEditor" style="z-index:10020;align-items:flex-start;overflow-y:auto;padding:28px;">
+  <button type="button" class="kite-modal-close" onclick="closeReleaseModerationEditor()" aria-label="Закрыть">×</button>
   <div class="dialog release-moderation-dialog">
     <div class="rm-dialog-head">
       <div>
@@ -9,7 +10,6 @@
         <h2 style="margin:0;">Проверка релиза</h2>
         <p class="text-sm" id="releaseModerationEditorSubtitle" style="margin-top:6px;"></p>
       </div>
-      <button type="button" class="rm-close" onclick="closeReleaseModerationEditor()" aria-label="Закрыть">×</button>
     </div>
     <div id="releaseModerationEditorBody"></div>
     <div class="rm-dialog-actions">
