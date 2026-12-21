@@ -224,6 +224,7 @@
                 audioObjectUrl: localAudioUrl,
                 title: trackTitle,
                 artist: rArtist,
+                feat: (document.getElementById('r_feat') ? document.getElementById('r_feat').value.trim() : ''),
                 version: '',
                 author: '',
                 comp: '',

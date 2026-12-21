@@ -1,6 +1,5 @@
-/* AetherLab — extracted from the former monolithic index.html. */
+/* AetherLab — minimalist global audio player */
 
-        /* ===== Global AetherLab audio player replacement ===== */
         audio.aether-audio-native-hidden{
             position:absolute!important;
             opacity:0!important;
@@ -16,28 +15,71 @@
         .aether-audio-player.global-audio-player{
             width:100%;
             margin:12px 0;
+            padding:14px 16px;
+            border-radius:18px;
+            border:1px solid rgba(80,120,255,.32);
+            background:linear-gradient(180deg,rgba(19,25,42,.92),rgba(13,18,31,.96));
+            box-shadow:0 10px 26px rgba(0,0,0,.26);
+            transition:border-color .2s ease,box-shadow .2s ease;
+        }
+        .aether-audio-player.global-audio-player.is-playing{
+            border-color:rgba(96,150,255,.72);
+            box-shadow:0 12px 30px rgba(0,0,0,.32),0 0 22px rgba(68,110,240,.24);
         }
         .aether-audio-player.global-audio-player .aether-player-main{
             width:100%;
+            display:flex;
+            align-items:center;
+            gap:14px;
+        }
+        .aether-audio-player.global-audio-player .aether-play-btn{
+            width:42px;
+            height:42px;
+            min-width:42px;
+            border-radius:50%;
+            padding:0;
+            border:0;
+            background:linear-gradient(135deg,#4b74ff 0%,#3b63f6 55%,#5f86ff 100%);
+            color:#fff;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            box-shadow:0 0 18px rgba(68,110,240,.52);
+            flex-shrink:0;
+        }
+        .aether-audio-player.global-audio-player .aether-progress{
+            flex:1;
+            height:7px;
+            border-radius:999px;
+            background:rgba(255,255,255,.10);
+            cursor:pointer;
+            overflow:hidden;
+            touch-action:none;
+        }
+        .aether-audio-player.global-audio-player .aether-progress-fill{
+            height:100%;
+            border-radius:999px;
+            background:linear-gradient(90deg,#446EF0 0%,#5D83FF 60%,#38bdf8 100%);
+            box-shadow:0 0 10px rgba(93,131,255,.68);
         }
         .aether-audio-player.global-audio-player .aether-player-bottom{
-            margin-top:12px;
+            margin-top:8px;
+            padding-left:56px;
         }
-        .aether-player-time{white-space:nowrap;}
+        .aether-audio-player.global-audio-player .aether-player-meta{
+            font-size:12.5px;
+            color:#9ba8c4;
+        }
+        .aether-player-time{white-space:nowrap;font-variant-numeric:tabular-nums;}
         .aether-play-btn svg,.aether-icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;}
-        .aether-play-btn .pause-bars{font-weight:900;font-size:17px;letter-spacing:-2px;}
 
         .track-list-item .aether-audio-player{margin-top:12px;margin-bottom:0;max-width:100%;}
         #trackEditAudioPlayer .aether-audio-player{margin-top:0;margin-bottom:0;}
 
         @media(max-width:768px){
-            .aether-audio-player.global-audio-player{padding:14px;border-radius:22px;}
+            .aether-audio-player.global-audio-player{padding:12px;border-radius:16px;}
             .aether-audio-player.global-audio-player .aether-player-main{gap:10px;flex-wrap:wrap;}
             .aether-audio-player.global-audio-player .aether-progress{order:5;flex-basis:100%;}
-            .aether-audio-player.global-audio-player .aether-player-time{flex:1;min-width:110px;}
+            .aether-audio-player.global-audio-player .aether-player-time{flex:1;min-width:90px;}
+            .aether-audio-player.global-audio-player .aether-player-bottom{padding-left:0;}
         }
-
-
-    
-
-
