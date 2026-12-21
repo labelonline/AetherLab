@@ -239,7 +239,8 @@
                 window.setAetherLabPath(path);
             } else {
                 const isGithubHost = location.hostname === 'labelonline.github.io';
-                const targetUrl = (isGithubHost ? '/AetherLab' : '') + path;
+                const langCode = typeof window.getAetherLabUrlLangCode === 'function' ? window.getAetherLabUrlLangCode() : 'RU';
+                const targetUrl = (isGithubHost ? '/AetherLab' : '') + path + '/' + langCode;
                 if (location.pathname !== targetUrl) {
                     try { history.pushState({ kitePath: path }, '', targetUrl); } catch(e) {}
                 }

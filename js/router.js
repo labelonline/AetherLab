@@ -49,6 +49,9 @@
     const AETHERLAB_IS_GITHUB_HOST = location.hostname === 'labelonline.github.io';
     const AETHERLAB_BASE_PREFIX = AETHERLAB_IS_GITHUB_HOST ? '/AetherLab' : '';
     const AETHERLAB_ROUTE_KEY = 'aetherlab_last_route_v1';
+    const LANG_STORAGE_KEY = 'aetherlab_language_v1';
+    const LANG_TO_URL = { ru: 'RU', en: 'EN', uk: 'UA' };
+    const URL_TO_LANG = { RU: 'ru', EN: 'en', UA: 'uk', UK: 'uk' };
     let initialRouteOpened = false;
 
     function getAetherUser() {
@@ -59,24 +62,54 @@
         try { return typeof currentSection !== 'undefined' ? currentSection : ''; } catch (e) { return ''; }
     }
 
+    function getCurrentUrlLangCode() {
+        let lang = '';
+        try {
+            if (window.AetherI18n && /^(ru|en|uk)$/.test(window.AetherI18n.language || '')) {
+                lang = window.AetherI18n.language;
+            }
+        } catch (e) {}
+        if (!lang) {
+            try {
+                const saved = localStorage.getItem(LANG_STORAGE_KEY);
+                if (/^(ru|en|uk)$/.test(saved || '')) lang = saved;
+            } catch (e) {}
+        }
+        return LANG_TO_URL[lang] || 'RU';
+    }
+
+    function splitRouteAndLang(raw) {
+        let s = String(raw || '/').split('?')[0].split('#')[0].trim();
+        if (s.indexOf('/AetherLab/') === 0) {
+            s = '/' + s.slice('/AetherLab/'.length);
+        } else if (s === '/AetherLab') {
+            s = '/';
+        }
+        if (!s.startsWith('/')) s = '/' + s;
+        s = s.replace(/\/+$/, '') || '/';
+
+        let urlLang = '';
+        const m = s.match(/^(.*)\/(RU|UA|EN|UK)$/i);
+        if (m) {
+            s = m[1] || '/';
+            urlLang = URL_TO_LANG[m[2].toUpperCase()] || '';
+        }
+        return { base: s || '/', urlLang };
+    }
+
     function normalizeAetherLabPath(path) {
-        path = String(path || '/').split('?')[0].split('#')[0].trim();
-        if (!path || path === '/' || path === '/AetherLab' || path === '/AetherLab/' || path === '/index.html' || path === '/AetherLab/index.html') {
+        const parsed = splitRouteAndLang(path);
+        const base = parsed.base;
+        if (!base || base === '/' || base === '/AetherLab' || base === '/index.html') {
             return '/dashboard';
         }
-        if (path.indexOf('/AetherLab/') === 0) {
-            path = '/' + path.slice('/AetherLab/'.length);
-        }
-        if (!path.startsWith('/')) {
-            path = '/' + path;
-        }
-        path = path.replace(/\/+$/, '') || '/dashboard';
-        return path;
+        return base;
     }
 
     function buildBrowserUrl(routePath) {
         const clean = normalizeAetherLabPath(routePath);
-        return AETHERLAB_BASE_PREFIX + clean;
+        const langCode = getCurrentUrlLangCode();
+        return AETHERLAB_BASE_PREFIX + clean + '/' + langCode;
     }
 
     function extractIncomingRoute() {
@@ -84,16 +117,18 @@
             const params = new URLSearchParams(location.search || '');
             const redirected = params.get('__route');
             if (redirected) {
-                return { path: normalizeAetherLabPath(redirected), fromUrl: true };
+                const parsed = splitRouteAndLang(redirected);
+                return { path: normalizeAetherLabPath(parsed.base), urlLang: parsed.urlLang, fromUrl: true };
             }
         } catch (e) {}
 
         const rawPath = String(location.pathname || '/').replace(/\/+$/, '') || '/';
         const isRoot = rawPath === '/' || rawPath === '/AetherLab' || rawPath === '/index.html' || rawPath === '/AetherLab/index.html';
         if (!isRoot) {
-            return { path: normalizeAetherLabPath(rawPath), fromUrl: true };
+            const parsed = splitRouteAndLang(rawPath);
+            return { path: normalizeAetherLabPath(parsed.base), urlLang: parsed.urlLang, fromUrl: true };
         }
-        return { path: '', fromUrl: false };
+        return { path: '', urlLang: '', fromUrl: false };
     }
 
     function kiteIsArtist() {
@@ -426,6 +461,7 @@
     }
 
     syncInitialBrowserUrl();
+    window.getAetherLabUrlLangCode = getCurrentUrlLangCode;
     window.setAetherLabPath = setAetherLabPath;
     window.openAetherLabCurrentPath = openCurrentPath;
     window.addEventListener('popstate', function () {

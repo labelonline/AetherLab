@@ -4,17 +4,18 @@
     const viewNames=['overview','catalog','userChat','news','guide','karaoke','promoLinks','financialReports','cabinetRole','artists','adminChats','newRelease','trackEdit','adminContent','questionnaires','adminUsers','adminReleases','adminDeleted'];
     const BASE_PATH = location.hostname === 'labelonline.github.io' ? '/AetherLab/' : '/';
     function withBase(path){ return /^https?:\/\//i.test(path) || path.startsWith('/') ? path : BASE_PATH + path; }
-    async function get(path){ const full=withBase(path); const r=await fetch(full+(full.includes('?')?'&':'?')+'v=20261221-roles3',{cache:'no-store'}); if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`); return r.text(); }
-    function loadScript(src){ return new Promise((resolve,reject)=>{ const s=document.createElement('script');const full=withBase(src);s.src=full+(full.includes('?')?'&':'?')+'v=20261221-roles3';s.onload=resolve;s.onerror=()=>reject(new Error(`Не удалось загрузить ${src}`));document.body.appendChild(s); }); }
-    function ensureFreshCss(href){ const clean=withBase(href); const old=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).find(l=>(l.getAttribute('href')||'').split('?')[0].endsWith(href)); const target=clean+'?v=20261221-roles3'; if(old){ if(old.getAttribute('href')!==target) old.setAttribute('href',target); } else { const l=document.createElement('link'); l.rel='stylesheet'; l.href=target; document.head.appendChild(l); } }
+    async function get(path){ const full=withBase(path); const r=await fetch(full+(full.includes('?')?'&':'?')+'v=20261221-i18n1',{cache:'no-store'}); if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`); return r.text(); }
+    function loadScript(src){ return new Promise((resolve,reject)=>{ const s=document.createElement('script');const full=withBase(src);s.src=full+(full.includes('?')?'&':'?')+'v=20261221-i18n1';s.onload=resolve;s.onerror=()=>reject(new Error(`Не удалось загрузить ${src}`));document.body.appendChild(s); }); }
+    function ensureFreshCss(href){ const clean=withBase(href); const old=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).find(l=>(l.getAttribute('href')||'').split('?')[0].endsWith(href)); const target=clean+'?v=20261221-i18n1'; if(old){ if(old.getAttribute('href')!==target) old.setAttribute('href',target); } else { const l=document.createElement('link'); l.rel='stylesheet'; l.href=target; document.head.appendChild(l); } }
     ensureFreshCss('css/mobile.css'); ensureFreshCss('css/cabinet-features.css');
     try{
         const [globalHtml,sidebarHtml,footerHtml,...views]=await Promise.all([get('partials/global.html'),get('partials/sidebar.html'),get('partials/seo-footer.html'),...viewNames.map(v=>get(`views/${v}.html`))]);
-        root.innerHTML=globalHtml;
+        const fixRelAssets = (h) => String(h || '').replace(/src="logo\.png"/g, `src="${BASE_PATH}logo.png"`);
+        root.innerHTML=fixRelAssets(globalHtml);
         const app=document.createElement('div'); app.id='appView'; app.className='app hidden';
         const content=document.createElement('div'); content.className='content'; content.setAttribute('onclick',"if(typeof closeMobileSidebar==='function') closeMobileSidebar(); else document.querySelector('.sidebar').classList.remove('open');");
         content.innerHTML='<h1 id="pageTitle">Обзор</h1>'+views.join('\n');
-        const sideWrap=document.createElement('div'); sideWrap.innerHTML=sidebarHtml.trim();
+        const sideWrap=document.createElement('div'); sideWrap.innerHTML=fixRelAssets(sidebarHtml).trim();
         app.appendChild(sideWrap.firstElementChild); app.appendChild(content); root.appendChild(app); root.insertAdjacentHTML('beforeend',footerHtml);
 
         const scripts=[

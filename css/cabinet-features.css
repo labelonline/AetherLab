@@ -108,40 +108,44 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 /* ===== Cabinet Role Section (Plans-style 2-column AetherLab theme) ===== */
-/* AetherLab Roles Cards — compact ~9:16 single-screen layout */
+/* AetherLab Roles Cards — full-size 9:16 portrait cards, centered on 1 screen */
 #sec-cabinetRole {
-    margin-top: -6px !important;
+    --role-card-w: clamp(312px, min(calc((100dvh - 136px) * 0.5625), calc(50% - 16px)), 390px);
 }
 
 #sec-cabinetRole .cabinet-role-shell {
-    max-width: 560px !important;
+    max-width: 100% !important;
     width: 100% !important;
+    margin: 0 auto !important;
 }
 
 #sec-cabinetRole .cabinet-role-form-shell {
-    max-width: 680px !important;
+    max-width: 720px !important;
     width: 100% !important;
+    margin: 0 auto !important;
 }
 
 #sec-cabinetRole .roles-section-head {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 10px !important;
+    gap: 12px !important;
     flex-wrap: wrap !important;
-    margin-bottom: 10px !important;
+    max-width: calc(var(--role-card-w) * 2 + 28px) !important;
+    width: 100% !important;
+    margin: 0 auto 10px !important;
 }
 
 #sec-cabinetRole .roles-head-left {
     display: flex !important;
     align-items: center !important;
-    gap: 9px !important;
+    gap: 10px !important;
     flex-wrap: wrap !important;
 }
 
 #sec-cabinetRole .roles-section-title {
     margin: 0 !important;
-    font-size: 19px !important;
+    font-size: 22px !important;
     font-weight: 800 !important;
     letter-spacing: -.025em !important;
     color: #fff !important;
@@ -151,8 +155,8 @@ body.sidebar-collapsed .sidebar-new-badge,
 #sec-cabinetRole .roles-admin-current {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 7px !important;
-    font-size: 12px !important;
+    gap: 8px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
     color: #cbd5e1 !important;
 }
@@ -162,29 +166,31 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #sec-cabinetRole .roles-plans-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 260px) !important;
-    gap: 18px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: center !important;
     align-items: stretch !important;
-    justify-content: start !important;
-    padding-top: 12px !important;
+    gap: 28px !important;
+    padding-top: 14px !important;
     width: 100% !important;
+    margin: 0 auto !important;
 }
 
 #sec-cabinetRole .role-plan-card {
     position: relative !important;
     display: flex !important;
     flex-direction: column !important;
-    width: 100% !important;
-    min-height: 418px !important;
-    padding: 16px 16px 15px !important;
-    border-radius: 19px !important;
+    width: var(--role-card-w) !important;
+    flex: 0 0 var(--role-card-w) !important;
+    aspect-ratio: 9 / 16 !important;
+    padding: 24px 24px 22px !important;
+    border-radius: 24px !important;
     background: linear-gradient(180deg, #171d29 0%, #111622 100%) !important;
     border: 1px solid rgba(255, 255, 255, .09) !important;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, .42) !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, .44) !important;
     box-sizing: border-box !important;
     min-width: 0 !important;
-    transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease !important;
+    transition: border-color .22s ease, transform .22s ease, box-shadow .22s ease !important;
 }
 
 #sec-cabinetRole .role-plan-card:hover {
@@ -204,31 +210,31 @@ body.sidebar-collapsed .sidebar-new-badge,
         linear-gradient(160deg, #4f77ff 0%, #3b5fe0 50%, #243da3 100%) !important;
     border: 1px solid rgba(147, 197, 253, .72) !important;
     box-shadow:
-        0 20px 50px rgba(68, 110, 240, .40),
+        0 24px 62px rgba(68, 110, 240, .40),
         0 0 0 1px rgba(125, 211, 252, .24),
         inset 0 1px 0 rgba(255, 255, 255, .28) !important;
 }
 
 #sec-cabinetRole .role-current-badge {
     position: absolute !important;
-    top: -11px !important;
-    right: 14px !important;
+    top: -13px !important;
+    right: 20px !important;
     z-index: 5 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 3px 11px !important;
+    padding: 5px 14px !important;
     border-radius: 999px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     font-weight: 800 !important;
     letter-spacing: .01em !important;
     color: #0b1633 !important;
     background: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 100%) !important;
     border: 1px solid rgba(255, 255, 255, .95) !important;
     box-shadow:
-        0 0 16px rgba(56, 189, 248, .85),
-        0 0 28px rgba(68, 110, 240, .55),
-        0 5px 14px rgba(0, 0, 0, .32) !important;
+        0 0 18px rgba(56, 189, 248, .85),
+        0 0 34px rgba(68, 110, 240, .55),
+        0 6px 16px rgba(0, 0, 0, .32) !important;
     white-space: nowrap !important;
     line-height: 1.2 !important;
 }
@@ -240,9 +246,9 @@ body.sidebar-collapsed .sidebar-new-badge,
 #sec-cabinetRole .role-plan-top {
     display: flex !important;
     flex-direction: column !important;
-    min-height: 114px !important;
-    padding-bottom: 12px !important;
-    margin-bottom: 11px !important;
+    min-height: 148px !important;
+    padding-bottom: 18px !important;
+    margin-bottom: 18px !important;
     border-bottom: 1px solid rgba(255, 255, 255, .09) !important;
 }
 
@@ -253,34 +259,34 @@ body.sidebar-collapsed .sidebar-new-badge,
 #sec-cabinetRole .role-plan-head {
     display: flex !important;
     align-items: center !important;
-    gap: 10px !important;
-    margin-bottom: 7px !important;
+    gap: 13px !important;
+    margin-bottom: 12px !important;
 }
 
 #sec-cabinetRole .role-plan-icon {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    max-width: 30px !important;
-    min-height: 30px !important;
-    max-height: 30px !important;
-    border-radius: 9px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    border-radius: 11px !important;
     background: #f1f5f9 !important;
     color: #1e293b !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, .24) !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .25) !important;
     flex-shrink: 0 !important;
 }
 
 #sec-cabinetRole .role-plan-icon svg {
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
-    min-height: 16px !important;
-    max-width: 16px !important;
-    max-height: 16px !important;
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    max-width: 20px !important;
+    max-height: 20px !important;
     display: block !important;
     fill: none !important;
     stroke: currentColor !important;
@@ -292,7 +298,7 @@ body.sidebar-collapsed .sidebar-new-badge,
 #sec-cabinetRole .role-plan-icon-label {
     background: linear-gradient(135deg, #446EF0 0%, #38bdf8 100%) !important;
     color: #ffffff !important;
-    box-shadow: 0 8px 18px rgba(56, 189, 248, .35) !important;
+    box-shadow: 0 10px 24px rgba(56, 189, 248, .35) !important;
 }
 
 #sec-cabinetRole .role-plan-card.is-current-role .role-plan-icon {
@@ -301,7 +307,7 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #sec-cabinetRole .role-plan-name {
-    font-size: 19px !important;
+    font-size: 24px !important;
     font-weight: 800 !important;
     letter-spacing: -.025em !important;
     color: #ffffff !important;
@@ -309,9 +315,9 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #sec-cabinetRole .role-plan-subtitle {
-    margin: 0 0 10px !important;
-    font-size: 11.5px !important;
-    line-height: 1.38 !important;
+    margin: 0 0 14px !important;
+    font-size: 13.5px !important;
+    line-height: 1.48 !important;
     color: #a9b5cc !important;
 }
 
@@ -322,23 +328,23 @@ body.sidebar-collapsed .sidebar-new-badge,
 #sec-cabinetRole .role-plan-cta-btn {
     width: 100% !important;
     margin-top: auto !important;
-    padding: 8px 12px !important;
-    min-height: 34px !important;
+    padding: 12px 16px !important;
+    min-height: 44px !important;
     border: 0 !important;
-    border-radius: 10px !important;
-    font-size: 12px !important;
+    border-radius: 13px !important;
+    font-size: 14px !important;
     font-weight: 800 !important;
     letter-spacing: -.01em !important;
     color: #ffffff !important;
     background: linear-gradient(135deg, #446EF0 0%, #5D83FF 55%, #38bdf8 100%) !important;
-    box-shadow: 0 10px 22px rgba(68, 110, 240, .35) !important;
+    box-shadow: 0 12px 28px rgba(68, 110, 240, .38) !important;
     cursor: pointer !important;
     transition: transform .16s ease, box-shadow .16s ease, filter .16s ease !important;
 }
 
 #sec-cabinetRole .role-plan-cta-btn:hover:not(:disabled) {
     transform: translateY(-1px) !important;
-    box-shadow: 0 14px 28px rgba(56, 189, 248, .44) !important;
+    box-shadow: 0 16px 34px rgba(56, 189, 248, .44) !important;
     filter: brightness(1.06) !important;
 }
 
@@ -346,7 +352,7 @@ body.sidebar-collapsed .sidebar-new-badge,
     background: rgba(11, 18, 38, .86) !important;
     border: 1px solid rgba(255, 255, 255, .22) !important;
     color: #e2ecff !important;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, .28) !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .28) !important;
 }
 
 #sec-cabinetRole .role-plan-cta-btn:disabled {
@@ -360,8 +366,8 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #sec-cabinetRole .role-feature-group-locked {
-    margin-top: 11px !important;
-    padding-top: 10px !important;
+    margin-top: 18px !important;
+    padding-top: 16px !important;
     border-top: 1px solid rgba(255, 255, 255, .09) !important;
 }
 
@@ -370,12 +376,12 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #sec-cabinetRole .role-feature-group-title {
-    font-size: 10px !important;
+    font-size: 11.5px !important;
     font-weight: 800 !important;
     text-transform: uppercase !important;
     letter-spacing: .05em !important;
     color: #8fb4ff !important;
-    margin-bottom: 8px !important;
+    margin-bottom: 11px !important;
 }
 
 #sec-cabinetRole .role-feature-group-locked .role-feature-group-title {
@@ -396,15 +402,15 @@ body.sidebar-collapsed .sidebar-new-badge,
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 6.5px !important;
+    gap: 10px !important;
 }
 
 #sec-cabinetRole .role-feature-item {
     display: flex !important;
     align-items: flex-start !important;
-    gap: 8px !important;
-    font-size: 11.8px !important;
-    line-height: 1.32 !important;
+    gap: 10px !important;
+    font-size: 13.5px !important;
+    line-height: 1.42 !important;
     color: #e8eefc !important;
 }
 
@@ -421,14 +427,14 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #sec-cabinetRole .role-feature-mark {
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
-    max-width: 16px !important;
-    min-height: 16px !important;
-    max-height: 16px !important;
+    width: 19px !important;
+    height: 19px !important;
+    min-width: 19px !important;
+    max-width: 19px !important;
+    min-height: 19px !important;
+    max-height: 19px !important;
     margin-top: 1px !important;
-    border-radius: 5px !important;
+    border-radius: 6px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -456,16 +462,16 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #sec-cabinetRole .role-feature-mark svg {
-    width: 10.5px !important;
-    height: 10.5px !important;
-    min-width: 10.5px !important;
-    min-height: 10.5px !important;
-    max-width: 10.5px !important;
-    max-height: 10.5px !important;
+    width: 12.5px !important;
+    height: 12.5px !important;
+    min-width: 12.5px !important;
+    min-height: 12.5px !important;
+    max-width: 12.5px !important;
+    max-height: 12.5px !important;
     display: block !important;
     fill: none !important;
     stroke: currentColor !important;
-    stroke-width: 2.8 !important;
+    stroke-width: 2.7 !important;
     stroke-linecap: round !important;
     stroke-linejoin: round !important;
 }
@@ -473,23 +479,23 @@ body.sidebar-collapsed .sidebar-new-badge,
 #sec-cabinetRole .cabinet-role-card {
     background: linear-gradient(180deg, rgba(20, 25, 36, .95), rgba(13, 17, 25, .95)) !important;
     border: 1px solid rgba(255, 255, 255, .09) !important;
-    border-radius: 22px !important;
-    padding: 24px !important;
+    border-radius: 24px !important;
+    padding: 26px !important;
     box-shadow: 0 22px 60px rgba(0, 0, 0, .35) !important;
 }
 
 #sec-cabinetRole .cabinet-role-pill {
     display: inline-flex !important;
     align-items: center !important;
-    padding: 4px 11px !important;
+    padding: 5px 13px !important;
     border-radius: 999px !important;
-    font-size: 11.5px !important;
+    font-size: 12.5px !important;
     font-weight: 800 !important;
     letter-spacing: .02em !important;
     color: #93c5fd !important;
     background: rgba(68, 110, 240, .18) !important;
     border: 1px solid rgba(96, 165, 250, .40) !important;
-    box-shadow: 0 0 14px rgba(68, 110, 240, .25) !important;
+    box-shadow: 0 0 16px rgba(68, 110, 240, .25) !important;
 }
 
 #sec-cabinetRole .cabinet-role-form-head {
@@ -497,93 +503,79 @@ body.sidebar-collapsed .sidebar-new-badge,
     align-items: center !important;
     justify-content: space-between !important;
     gap: 12px !important;
-    margin-bottom: 16px !important;
+    margin-bottom: 18px !important;
     flex-wrap: wrap !important;
 }
 
 #sec-cabinetRole .cabinet-role-form-head h2 {
     margin: 0 !important;
-    font-size: 20px !important;
+    font-size: 21px !important;
     font-weight: 800 !important;
 }
 
-/* Extra-short laptop viewports: guarantee zero scrolling on desktop */
-@media (min-width: 769px) and (max-height: 700px) {
-    #sec-cabinetRole .roles-section-head {
-        margin-bottom: 8px !important;
-    }
-    #sec-cabinetRole .roles-plans-grid {
-        grid-template-columns: repeat(2, 250px) !important;
-        gap: 16px !important;
-        padding-top: 10px !important;
-    }
+/* Smooth fit on shorter desktop screens (700px–780px tall) without shrinking text too much */
+@media (min-width: 769px) and (max-height: 780px) {
     #sec-cabinetRole .role-plan-card {
-        min-height: 386px !important;
-        padding: 14px 14px 13px !important;
+        padding: 20px 20px 18px !important;
     }
     #sec-cabinetRole .role-plan-top {
-        min-height: 102px !important;
-        padding-bottom: 10px !important;
-        margin-bottom: 9px !important;
+        min-height: 132px !important;
+        padding-bottom: 14px !important;
+        margin-bottom: 14px !important;
     }
     #sec-cabinetRole .role-feature-list {
-        gap: 5.5px !important;
-    }
-    #sec-cabinetRole .role-feature-item {
-        font-size: 11.4px !important;
-        line-height: 1.28 !important;
+        gap: 8px !important;
     }
     #sec-cabinetRole .role-feature-group-locked {
-        margin-top: 9px !important;
-        padding-top: 9px !important;
+        margin-top: 14px !important;
+        padding-top: 13px !important;
     }
 }
 
 @media (max-width: 768px) {
-    #sec-cabinetRole {
-        margin-top: 0 !important;
-    }
-    #sec-cabinetRole .cabinet-role-shell {
-        max-width: 100% !important;
+    #sec-cabinetRole .roles-section-head {
+        max-width: 340px !important;
+        margin: 0 auto 12px !important;
     }
     #sec-cabinetRole .roles-plans-grid {
-        grid-template-columns: 1fr !important;
-        justify-content: center !important;
-        gap: 18px !important;
-        padding-top: 12px !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 22px !important;
+        padding-top: 14px !important;
     }
     #sec-cabinetRole .role-plan-card {
-        max-width: 300px !important;
-        width: 100% !important;
+        width: min(100%, 340px) !important;
+        flex: none !important;
+        aspect-ratio: auto !important;
         min-height: 0 !important;
-        margin: 0 auto !important;
-        padding: 18px 16px 16px !important;
-        border-radius: 19px !important;
+        padding: 22px 18px 20px !important;
+        border-radius: 22px !important;
     }
     #sec-cabinetRole .role-plan-top {
         min-height: 0 !important;
-        padding-bottom: 12px !important;
-        margin-bottom: 12px !important;
+        padding-bottom: 16px !important;
+        margin-bottom: 16px !important;
     }
     #sec-cabinetRole .role-current-badge {
-        top: -11px !important;
-        right: 14px !important;
-        font-size: 11px !important;
-        padding: 3px 11px !important;
+        top: -12px !important;
+        right: 16px !important;
+        font-size: 11.5px !important;
+        padding: 4px 12px !important;
     }
     #sec-cabinetRole .role-plan-name {
-        font-size: 19px !important;
+        font-size: 22px !important;
     }
     #sec-cabinetRole .role-plan-subtitle {
-        font-size: 12px !important;
-    }
-    #sec-cabinetRole .role-plan-cta-btn {
-        min-height: 40px !important;
         font-size: 13px !important;
     }
+    #sec-cabinetRole .role-plan-cta-btn {
+        min-height: 44px !important;
+        font-size: 14px !important;
+    }
     #sec-cabinetRole .role-feature-item {
-        font-size: 12.2px !important;
-        line-height: 1.35 !important;
+        font-size: 13.5px !important;
+        line-height: 1.42 !important;
     }
 }
 

@@ -75,13 +75,18 @@
                 p = '/' + p.slice('/AetherLab/'.length);
             }
         }
-        p = String(p || '/').replace(/\/+$/, '') || '/';
+        p = String(p || '/').replace(/\/+$/, '') || '/dashboard';
         if (!p.startsWith('/')) p = '/' + p;
+        if (p === '/') p = '/dashboard';
+        const langCode = typeof window.getAetherLabUrlLangCode === 'function' ? window.getAetherLabUrlLangCode() : 'RU';
+        if (!/\/(?:RU|UA|EN)$/i.test(p)) {
+            p = p + '/' + langCode;
+        }
         const isCustom = location.hostname === 'xn--80aadoa0b8ao1a.online' || location.hostname === 'www.xn--80aadoa0b8ao1a.online';
         if (isCustom) {
-            return PRETTY_ORIGIN + (p === '/' ? '' : p);
+            return PRETTY_ORIGIN + p;
         }
-        return (location.origin + (location.hostname === 'labelonline.github.io' ? '/AetherLab' : '') + (p === '/' ? '' : p))
+        return (location.origin + (location.hostname === 'labelonline.github.io' ? '/AetherLab' : '') + p)
             .replace(PUNYCODE_HOST_RE, PRETTY_ORIGIN);
     }
 
@@ -575,9 +580,10 @@
         const u = getCurrentUserSafe();
         if (!u) return;
         if (isArtistOnlyRole(u)) {
+            const ticketHref = getPrettyAetherLabUrl('/support-ticket');
             openArtistNoticeModal(
                 'Упс! Кажется у вас кабинет не подходит по критериям. Чтобы вы могли добавлять других артистов в свой личный кабинет создайте тикет: ' +
-                '<a class="artist-notice-link" href="https://аетхерлаб.online/support-ticket" onclick="event.preventDefault(); closeArtistNoticeModal(); if(typeof navSupport===\'function\') navSupport(\'tickets\');">https://аетхерлаб.online/support-ticket</a>'
+                '<a class="artist-notice-link" href="' + escapeAttr(ticketHref) + '" onclick="event.preventDefault(); closeArtistNoticeModal(); if(typeof navSupport===\'function\') navSupport(\'tickets\');">' + escapeHTML(ticketHref) + '</a>'
             );
             return;
         }
