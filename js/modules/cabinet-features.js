@@ -877,20 +877,44 @@
     function syncReleaseLabelField(existingRelease) {
         const group = document.getElementById('r_label_group');
         const input = document.getElementById('r_label');
+        const wrap = document.getElementById('r_label_field_wrap');
+        const lockIcon = document.getElementById('r_label_lock_icon');
+        const infoTip = document.getElementById('r_label_info_tip');
+        const reqStar = document.getElementById('r_label_req_star');
         if (!group || !input) return;
+
         const u = getCurrentUserSafe();
         const owner = existingRelease && typeof getReleaseOwnerAccount === 'function' ? getReleaseOwnerAccount(existingRelease) : null;
-        const showLabel = !!(
-            (u && u.role === 'Label') ||
-            isAdminRole(u)
-        );
-        group.classList.toggle('hidden', !showLabel);
-        if (existingRelease) {
-            input.value = existingRelease.label || (owner && owner.labelName) || '';
-        } else if (u && (u.role === 'Label' || isAdminRole(u))) {
-            input.value = u.labelName || '';
+        const lockedForArtist = isArtistOnlyRole(u);
+
+        group.classList.remove('hidden');
+        input.classList.remove('error-field');
+
+        if (lockedForArtist) {
+            input.value = 'AetherLab';
+            input.disabled = true;
+            input.readOnly = true;
+            input.setAttribute('tabindex', '-1');
+            if (wrap) wrap.classList.add('is-locked');
+            if (lockIcon) lockIcon.classList.remove('hidden');
+            if (infoTip) infoTip.classList.remove('hidden');
+            if (reqStar) reqStar.classList.add('hidden');
         } else {
-            input.value = '';
+            input.disabled = false;
+            input.readOnly = false;
+            input.removeAttribute('tabindex');
+            if (wrap) wrap.classList.remove('is-locked');
+            if (lockIcon) lockIcon.classList.add('hidden');
+            if (infoTip) infoTip.classList.add('hidden');
+            if (reqStar) reqStar.classList.remove('hidden');
+
+            if (existingRelease) {
+                input.value = existingRelease.label || (owner && owner.labelName) || '';
+            } else if (u && (u.role === 'Label' || isAdminRole(u))) {
+                input.value = u.labelName || '';
+            } else {
+                input.value = '';
+            }
         }
     }
 

@@ -20,7 +20,7 @@
                 title: document.getElementById('r_title').value || 'Без названия', 
                 artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (getMultiVal('r_artist_container') || currentUser.login),
                 feat: (document.getElementById('r_feat') ? document.getElementById('r_feat').value.trim() : ''),
-                label: (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''), 
+                label: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? 'AetherLab' : (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''), 
                 genre: document.getElementById('r_genre').value, 
                 year: document.getElementById('r_year').value, 
                 releaseDate: document.getElementById('r_releaseDate').value, 
@@ -398,7 +398,7 @@
         if(!getMultiVal('r_artist_container')) { document.getElementById('r_artist_container').classList.add('error-field'); hasError = true; }
         const labelGroupEl = document.getElementById('r_label_group');
         const labelInputEl = document.getElementById('r_label');
-        if(labelGroupEl && !labelGroupEl.classList.contains('hidden') && labelInputEl && !labelInputEl.value.trim()) {
+        if(labelGroupEl && !labelGroupEl.classList.contains('hidden') && labelInputEl && !labelInputEl.disabled && !labelInputEl.value.trim()) {
             labelInputEl.classList.add('error-field');
             hasError = true;
         }
@@ -439,7 +439,7 @@
                 title: document.getElementById('r_title').value,
                 artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : getMultiVal('r_artist_container'),
                 feat: (document.getElementById('r_feat') ? document.getElementById('r_feat').value.trim() : ''),
-                label: (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''),
+                label: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? 'AetherLab' : (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''),
                 genre: document.getElementById('r_genre').value,
                 year: document.getElementById('r_year').value,
                 releaseDate: document.getElementById('r_releaseDate').value,
