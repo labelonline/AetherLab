@@ -29,10 +29,19 @@
         '/new-release', '/releases', '/drafts', '/moderation', '/fixes',
         '/news', '/instruction', '/support', '/support-ticket', '/cabinets',
         '/admin-releases', '/deleted', '/content-manager', '/lyrics-karaoke',
-        '/karaoke', '/promo-links', '/questionnaires', '/financial-reports', '/cabinet-role', '/artists'
+        '/karaoke', '/promo-links', '/questionnaires', '/financial-reports',
+        '/cabinet-role', '/artists'
     ]);
 
-    var normalized = ('/' + rel).replace(/\/+$/, '') || '/dashboard';
+    var cleaned = ('/' + rel).replace(/\/+$/, '') || '/';
+    var langCode = '';
+    var langMatch = cleaned.match(/^(.*)\/(RU|UA|EN)$/i);
+    if (langMatch) {
+        cleaned = langMatch[1] || '/';
+        langCode = langMatch[2].toUpperCase();
+    }
+
+    var normalized = (cleaned === '/' || !cleaned) ? '/dashboard' : cleaned;
     if (!known.has(normalized)) {
         normalized = '/dashboard';
     }
@@ -41,7 +50,8 @@
         sessionStorage.setItem('aetherlab_last_route_v1', normalized);
     } catch (e) {}
 
-    location.replace(baseUrl + '?__route=' + encodeURIComponent(normalized) + (location.hash || ''));
+    var routeParam = normalized + (langCode ? '/' + langCode : '');
+    location.replace(baseUrl + '?__route=' + encodeURIComponent(routeParam) + (location.hash || ''));
 })();
 </script>
 </head>
