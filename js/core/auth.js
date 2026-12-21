@@ -401,7 +401,7 @@
             document.getElementById('adminPanel').classList.remove('hidden');
             if (currentUser.email === ADMIN_EMAIL) document.getElementById('btn-wipe-db').classList.remove('hidden');
         } 
-        else { document.getElementById('bellWrapDesktop').classList.remove('hidden'); }
+        else { const bwd = document.getElementById('bellWrapDesktop'); if(bwd) bwd.classList.remove('hidden'); }
         
         document.getElementById('userAvatar').src = currentUser.avatar || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
         collapseSidebarMenus();
@@ -416,6 +416,7 @@
         if(!mobHeader) return;
         if(currentUser && window.innerWidth <= 768) mobHeader.classList.remove('hidden');
         else mobHeader.classList.add('hidden');
+        if(typeof window.syncMobileLayout === 'function') window.syncMobileLayout();
     }
     window.addEventListener('resize', updateResponsiveHeader);
 
@@ -809,8 +810,8 @@
         refreshUI();
         checkNotifications();
         if(window.innerWidth <= 768) {
-            const sidebar = document.querySelector('.sidebar');
-            if(sidebar) sidebar.classList.remove('open');
+            if(typeof closeMobileSidebar === 'function') closeMobileSidebar();
+            else { const sidebar = document.querySelector('.sidebar'); if(sidebar) sidebar.classList.remove('open'); }
         }
     }
     
