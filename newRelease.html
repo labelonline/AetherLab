@@ -1,19 +1,361 @@
 <div class="view-section hidden" id="sec-newRelease">
-<div class="hidden" id="editRejectReasonBox" style="max-width:900px;margin-bottom:18px;padding:16px 18px;border-radius:22px;border:1px solid rgba(239,68,68,.28);background:rgba(239,68,68,.10);color:#ffb1b1;line-height:1.6;"></div>
-<div style="display: flex; gap: 40px; max-width: 900px; flex-wrap: wrap;">
-<div style="flex: 1; min-width: 300px;">
-<h3>Основная информация</h3><p class="text-sm" style="margin-bottom: 20px;">Поля со звездочкой (<span class="req-star">*</span>) обязательны к заполнению.</p>
-<div class="form-group"><label>Формат релиза <span class="req-star">*</span></label><select id="r_type" onchange="toggleReleaseType(); isDraftDirty=true;"><option value="">Выберите формат</option><option value="Сингл">Сингл (1 трек)</option><option value="Альбом/EP">Альбом/EP (от 2 треков)</option></select></div>
-<div class="form-group"><label>Название релиза <span class="req-star">*</span></label><input id="r_title" oninput="isDraftDirty=true;" placeholder="Название" type="text"/></div>
-<div class="release-artist-feat-grid"><div class="form-group"><label>Артист <span class="req-star">*</span></label><div id="r_artist_container"></div></div><div class="form-group"><label>feat.</label><input id="r_feat" oninput="isDraftDirty=true;" placeholder="Артист на фите (необязательно)" type="text"/></div></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;"><div class="form-group"><label>Жанр <span class="req-star">*</span></label><select id="r_genre" onchange="isDraftDirty=true;"><option value="">Выберите жанр</option><option value="Hip Hop/Rap">Hip Hop/Rap</option><option value="Pop">Pop</option><option value="Electronic">Electronic</option><option value="R&B">R&B</option><option value="Rock">Rock</option><option value="Alternative">Alternative</option><option value="Dance">Dance</option><option value="House">House</option><option value="Techno">Techno</option><option value="Trap">Trap</option><option value="Drill">Drill</option><option value="Phonk">Phonk</option><option value="Afrobeats">Afrobeats</option><option value="Reggaeton">Reggaeton</option><option value="Latin">Latin</option><option value="Pop Rock">Pop Rock</option><option value="Indie Pop">Indie Pop</option><option value="Indie Rock">Indie Rock</option><option value="Metal">Metal</option><option value="Punk">Punk</option><option value="Jazz">Jazz</option><option value="Blues">Blues</option><option value="Soul">Soul</option><option value="Funk">Funk</option><option value="Country">Country</option><option value="Folk">Folk</option><option value="Classical">Classical</option><option value="Soundtrack">Soundtrack</option><option value="Ambient">Ambient</option><option value="Lo-Fi">Lo-Fi</option><option value="Children Music">Children Music</option><option value="Spoken Word">Spoken Word</option></select></div><div class="form-group"><label>Год <span class="req-star">*</span></label><select id="r_year" onchange="isDraftDirty=true;"></select></div></div>
-<div class="release-date-grid"><div class="form-group"><label>Дата релиза <span class="req-star">*</span></label><input data-date-role="release" id="r_releaseDate" onchange="isDraftDirty=true;" type="date"/></div><div class="form-group"><label>Оригинальная дата релиза</label><input data-date-role="original" id="r_originalReleaseDate" onchange="isDraftDirty=true;" type="date"/></div><div class="form-group"><label>UPC</label><input id="r_upc" oninput="isDraftDirty=true;" placeholder="UPC (если есть)" type="text"/></div><div class="form-group hidden" id="r_label_group"><label>Лейбл <span class="req-star">*</span></label><input id="r_label" oninput="this.classList.remove('error-field'); isDraftDirty=true;" placeholder="Название лейбла" type="text"/></div></div>
-<div class="form-group"><label>Комментарий модератору</label><textarea id="r_comment" oninput="isDraftDirty=true;" placeholder="Ваши пожелания или комментарии..." rows="2"></textarea></div>
+<style id="aetherNewReleaseStyles">
+/* AetherLab New Release v2 — centered square cover, full-width label row, locked AetherLab for Artist */
+#sec-newRelease .nr-shell {
+    max-width: 920px !important;
+    width: 100% !important;
+    margin: 0 auto 36px !important;
+}
+
+#sec-newRelease .nr-hero-center {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 16px !important;
+    margin: 4px auto 26px !important;
+    width: 100% !important;
+}
+
+#sec-newRelease .nr-format-wrap {
+    width: 230px !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+}
+
+#sec-newRelease .nr-format-wrap .custom-select-btn,
+#sec-newRelease .nr-format-wrap select {
+    border-radius: 999px !important;
+    min-height: 44px !important;
+    padding: 10px 18px !important;
+    text-align: center !important;
+    justify-content: center !important;
+    background: rgba(255, 255, 255, .04) !important;
+    border: 1px solid rgba(255, 255, 255, .12) !important;
+}
+
+#sec-newRelease .nr-format-wrap .custom-select-btn .custom-select-label {
+    text-align: center !important;
+}
+
+#sec-newRelease .nr-cover-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+#sec-newRelease .nr-cover-box.upload-box {
+    width: 236px !important;
+    height: 236px !important;
+    min-width: 236px !important;
+    max-width: 236px !important;
+    min-height: 236px !important;
+    max-height: 236px !important;
+    aspect-ratio: 1 / 1 !important;
+    margin: 0 auto !important;
+    padding: 18px !important;
+    border-radius: 22px !important;
+    border: 1px dashed rgba(255, 255, 255, .18) !important;
+    background: linear-gradient(180deg, rgba(24, 30, 44, .78), rgba(16, 20, 30, .86)) !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    transition: border-color .2s ease, background .2s ease, transform .18s ease !important;
+}
+
+#sec-newRelease .nr-cover-box.upload-box:hover {
+    border-color: rgba(93, 131, 255, .58) !important;
+    background: linear-gradient(180deg, rgba(30, 38, 56, .88), rgba(18, 23, 35, .92)) !important;
+}
+
+#sec-newRelease .nr-cover-box.upload-box.error-field {
+    border-color: var(--danger, #ef4444) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, .18) !important;
+}
+
+#sec-newRelease .nr-cover-hint {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    color: #cbd5e1 !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    pointer-events: none !important;
+}
+
+#sec-newRelease .nr-cover-hint.hidden {
+    display: none !important;
+}
+
+#sec-newRelease .nr-cover-icon {
+    width: 34px !important;
+    height: 34px !important;
+    color: #8f9bb3 !important;
+    margin-bottom: 4px !important;
+    display: block !important;
+}
+
+#sec-newRelease .nr-cover-sub {
+    display: block !important;
+    color: var(--text-muted, #94a3b8) !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    margin-top: 2px !important;
+}
+
+#sec-newRelease .nr-cover-box .upload-img {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: inherit !important;
+    display: block !important;
+}
+
+#sec-newRelease .nr-cover-box .upload-img.hidden {
+    display: none !important;
+}
+
+#sec-newRelease .nr-cover-ai-wrap {
+    width: min(100%, 420px) !important;
+    margin: 2px auto 0 !important;
+}
+
+#sec-newRelease .nr-cover-ai-wrap .ai-usage-box-cover {
+    margin-top: 0 !important;
+    padding: 12px 15px !important;
+    border-radius: 16px !important;
+}
+
+#sec-newRelease .nr-form-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+}
+
+#sec-newRelease .nr-form-stack .form-group {
+    margin-bottom: 0 !important;
+    min-width: 0 !important;
+}
+
+#sec-newRelease .nr-row-title-artist {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr) !important;
+    gap: 16px !important;
+    align-items: start !important;
+}
+
+#sec-newRelease .nr-row-genre-year {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: start !important;
+}
+
+#sec-newRelease .nr-row-label {
+    width: 100% !important;
+}
+
+#sec-newRelease .nr-label-heading {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+#sec-newRelease .nr-label-info-tip {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 17px !important;
+    height: 17px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(148, 163, 184, .55) !important;
+    color: #94a3b8 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    cursor: help !important;
+    user-select: none !important;
+}
+
+#sec-newRelease .nr-label-info-tip.hidden {
+    display: none !important;
+}
+
+#sec-newRelease .nr-label-input-wrap {
+    position: relative !important;
+    width: 100% !important;
+}
+
+#sec-newRelease .nr-label-input-wrap.is-locked input#r_label {
+    background: rgba(148, 163, 184, .11) !important;
+    border-color: rgba(148, 163, 184, .22) !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    padding-right: 44px !important;
+    opacity: .88 !important;
+}
+
+#sec-newRelease .nr-label-lock-icon {
+    position: absolute !important;
+    right: 15px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    color: #8f9bb3 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: none !important;
+}
+
+#sec-newRelease .nr-label-lock-icon.hidden {
+    display: none !important;
+}
+
+#sec-newRelease .nr-row-dates-upc {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: start !important;
+}
+
+#sec-newRelease .nr-row-comment label {
+    display: block !important;
+    text-align: center !important;
+    margin-bottom: 8px !important;
+}
+
+#sec-newRelease .nr-row-comment textarea {
+    min-height: 92px !important;
+    resize: vertical !important;
+}
+
+#sec-newRelease #r_artist_container > div {
+    margin-bottom: 0 !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+}
+
+#sec-newRelease #r_artist_container > div + div {
+    margin-top: 8px !important;
+}
+
+#sec-newRelease #tracklistArea {
+    margin: 34px auto 0 !important;
+    max-width: 920px !important;
+    border-top: 1px solid var(--border, rgba(255, 255, 255, .08)) !important;
+    padding-top: 26px !important;
+}
+
+#sec-newRelease .nr-actions-row {
+    display: flex !important;
+    gap: 14px !important;
+    margin-top: 24px !important;
+    flex-wrap: wrap !important;
+}
+
+#sec-newRelease .nr-actions-row #saveDraftChangesBtn {
+    flex: 1 1 220px !important;
+    min-width: 200px !important;
+    padding: 15px 20px !important;
+    font-size: 15px !important;
+    border-radius: 999px !important;
+}
+
+#sec-newRelease .nr-actions-row #submitReleaseBtn {
+    flex: 1.25 1 260px !important;
+    min-width: 240px !important;
+    padding: 15px 20px !important;
+    font-size: 15px !important;
+    border-radius: 999px !important;
+}
+
+@media (max-width: 820px) {
+    #sec-newRelease .nr-row-title-artist {
+        grid-template-columns: 1fr !important;
+        gap: 13px !important;
+    }
+    #sec-newRelease .nr-row-genre-year,
+    #sec-newRelease .nr-row-dates-upc {
+        grid-template-columns: 1fr !important;
+        gap: 13px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    #sec-newRelease .nr-shell {
+        max-width: 100% !important;
+    }
+    #sec-newRelease .nr-hero-center {
+        gap: 13px !important;
+        margin-bottom: 20px !important;
+    }
+    #sec-newRelease .nr-format-wrap {
+        width: min(100%, 260px) !important;
+    }
+    #sec-newRelease .nr-cover-box.upload-box {
+        width: min(226px, 72vw) !important;
+        height: min(226px, 72vw) !important;
+        min-width: min(226px, 72vw) !important;
+        max-width: min(226px, 72vw) !important;
+        min-height: min(226px, 72vw) !important;
+        max-height: min(226px, 72vw) !important;
+        aspect-ratio: 1 / 1 !important;
+    }
+    #sec-newRelease .nr-cover-ai-wrap {
+        width: 100% !important;
+    }
+    #sec-newRelease .nr-form-stack {
+        gap: 13px !important;
+    }
+    #sec-newRelease .nr-row-comment label {
+        text-align: left !important;
+    }
+    #sec-newRelease .nr-actions-row {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+    #sec-newRelease .nr-actions-row #saveDraftChangesBtn,
+    #sec-newRelease .nr-actions-row #submitReleaseBtn {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: none !important;
+    }
+}
+</style>
+<div class="nr-shell">
+<div class="hidden" id="editRejectReasonBox" style="max-width:920px;margin:0 auto 18px;padding:16px 18px;border-radius:22px;border:1px solid rgba(239,68,68,.28);background:rgba(239,68,68,.10);color:#ffb1b1;line-height:1.6;"></div>
+
+<div class="nr-hero-center">
+<div class="nr-format-wrap">
+<select id="r_type" aria-label="Формат релиза" onchange="toggleReleaseType(); isDraftDirty=true;"><option value="">Выберите формат</option><option value="Сингл">Сингл (1 трек)</option><option value="Альбом/EP">Альбом/EP (от 2 треков)</option></select>
 </div>
-<div style="width: 300px;">
-<label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">Обложка <span class="req-star">*</span></label>
-<div class="upload-box" id="r_cover_box" onclick="document.getElementById('r_cover').click()"><span class="text-sm" id="coverHint">Нажмите для загрузки<br/>3000x3000<br/><small style="display:block;margin-top:6px;color:var(--text-muted);font-size:11px;line-height:1.35;">Максимальный размер: 10 МБ</small></span><img class="upload-img hidden" id="coverPreview"/><input accept="image/*" class="hidden" id="r_cover" onchange="handleCoverUpload(this)" type="file"/></div>
+
+<div class="nr-cover-wrap">
+<div class="upload-box nr-cover-box" id="r_cover_box" onclick="document.getElementById('r_cover').click()">
+<span class="text-sm nr-cover-hint" id="coverHint"><svg class="nr-cover-icon" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg><span>Нажмите для загрузки</span><span>3000×3000</span><small class="nr-cover-sub">Максимальный размер: 10 МБ</small></span>
+<img class="upload-img hidden" id="coverPreview" alt="Обложка"/>
+<input accept="image/*" class="hidden" id="r_cover" onchange="handleCoverUpload(this)" type="file"/>
+</div>
 <div class="tech-check hidden" id="coverTechnicalCheck"></div>
+</div>
+
+<div class="nr-cover-ai-wrap">
 <div class="ai-usage-box ai-usage-box-cover">
 <label class="ai-usage-check">
 <input id="r_cover_ai" onchange="draftRelease.aiCoverUsed=this.checked; isDraftDirty=true;" type="checkbox"/>
@@ -25,12 +367,74 @@
 </div>
 </div>
 </div>
-<div class="hidden" id="tracklistArea" style="margin-top: 40px; max-width: 900px; border-top: 1px solid var(--border); padding-top: 32px;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;"><div><h3>Трек-лист <span class="req-star">*</span></h3><p class="text-sm">Поддерживаемый формат: WAV (до 50МБ)</p></div><button class="btn-outline" onclick="document.getElementById('addAudioFile').click()" style="font-size: 12px; padding: 6px 12px;">+ Добавить аудиофайл</button><input accept=".wav,audio/wav,audio/x-wav,audio/wave,audio/vnd.wave" class="hidden" id="addAudioFile" multiple="" onchange="addTracks(this)" type="file"/></div>
+
+<div class="nr-form-stack">
+<div class="nr-row-title-artist">
+<div class="form-group">
+<label>Название релиза <span class="req-star">*</span></label>
+<input id="r_title" oninput="isDraftDirty=true;" placeholder="Название" type="text"/>
+</div>
+<div class="form-group">
+<label>Артист <span class="req-star">*</span></label>
+<div id="r_artist_container"></div>
+</div>
+<div class="form-group">
+<label>feat.</label>
+<input id="r_feat" oninput="isDraftDirty=true;" placeholder="Артист на фите (необязательно)" type="text"/>
+</div>
+</div>
+
+<div class="nr-row-genre-year">
+<div class="form-group">
+<label>Жанр <span class="req-star">*</span></label>
+<select id="r_genre" onchange="isDraftDirty=true;"><option value="">Выберите жанр</option><option value="Hip Hop/Rap">Hip Hop/Rap</option><option value="Pop">Pop</option><option value="Electronic">Electronic</option><option value="R&B">R&B</option><option value="Rock">Rock</option><option value="Alternative">Alternative</option><option value="Dance">Dance</option><option value="House">House</option><option value="Techno">Techno</option><option value="Trap">Trap</option><option value="Drill">Drill</option><option value="Phonk">Phonk</option><option value="Afrobeats">Afrobeats</option><option value="Reggaeton">Reggaeton</option><option value="Latin">Latin</option><option value="Pop Rock">Pop Rock</option><option value="Indie Pop">Indie Pop</option><option value="Indie Rock">Indie Rock</option><option value="Metal">Metal</option><option value="Punk">Punk</option><option value="Jazz">Jazz</option><option value="Blues">Blues</option><option value="Soul">Soul</option><option value="Funk">Funk</option><option value="Country">Country</option><option value="Folk">Folk</option><option value="Classical">Classical</option><option value="Soundtrack">Soundtrack</option><option value="Ambient">Ambient</option><option value="Lo-Fi">Lo-Fi</option><option value="Children Music">Children Music</option><option value="Spoken Word">Spoken Word</option></select>
+</div>
+<div class="form-group">
+<label>Год <span class="req-star">*</span></label>
+<select id="r_year" onchange="isDraftDirty=true;"></select>
+</div>
+</div>
+
+<div class="form-group nr-row-label" id="r_label_group">
+<label class="nr-label-heading"><span>Лейбл</span><span class="req-star" id="r_label_req_star">*</span><span class="nr-label-info-tip hidden" id="r_label_info_tip" title="В кабинете с ролью Артист автоматически используется лейбл AetherLab. Для указания собственного лейбла перейдите на роль «Лейбл».">i</span></label>
+<div class="nr-label-input-wrap" id="r_label_field_wrap">
+<input id="r_label" oninput="this.classList.remove('error-field'); isDraftDirty=true;" placeholder="Название лейбла" type="text"/>
+<span class="nr-label-lock-icon hidden" id="r_label_lock_icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+</div>
+</div>
+
+<div class="release-date-grid nr-row-dates-upc">
+<div class="form-group">
+<label>Дата релиза <span class="req-star">*</span></label>
+<input data-date-role="release" id="r_releaseDate" onchange="isDraftDirty=true;" type="date"/>
+</div>
+<div class="form-group">
+<label>Оригинальная дата релиза</label>
+<input data-date-role="original" id="r_originalReleaseDate" onchange="isDraftDirty=true;" type="date"/>
+</div>
+<div class="form-group">
+<label>UPC</label>
+<input id="r_upc" oninput="isDraftDirty=true;" placeholder="UPC (если есть)" type="text"/>
+</div>
+</div>
+
+<div class="form-group nr-row-comment">
+<label>Комментарий модератору</label>
+<textarea id="r_comment" oninput="isDraftDirty=true;" placeholder="Напишите комментарий..." rows="3"></textarea>
+</div>
+</div>
+
+<div class="hidden" id="tracklistArea">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+<div><h3>Трек-лист <span class="req-star">*</span></h3><p class="text-sm">Поддерживаемый формат: WAV (до 50МБ)</p></div>
+<button class="btn-outline" onclick="document.getElementById('addAudioFile').click()" style="font-size: 12px; padding: 8px 14px;" type="button">+ Добавить аудиофайл</button>
+<input accept=".wav,audio/wav,audio/x-wav,audio/wave,audio/vnd.wave" class="hidden" id="addAudioFile" multiple="" onchange="addTracks(this)" type="file"/>
+</div>
 <div id="draftTracksList"></div>
-<div style="display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
-<button class="btn-outline hidden" id="saveDraftChangesBtn" onclick="saveDraftAsIs(true)" style="flex: 1; min-width: 200px; padding: 16px; font-size: 15px;">Сохранить как черновик</button>
-<button class="btn-primary" id="submitReleaseBtn" onclick="submitFinalRelease()" style="flex: 2; min-width: 250px; padding: 16px; font-size: 15px;">Отправить релиз на модерацию</button>
+<div class="nr-actions-row">
+<button class="btn-outline hidden" id="saveDraftChangesBtn" onclick="saveDraftAsIs(true)" type="button">Сохранить как черновик</button>
+<button class="btn-primary" id="submitReleaseBtn" onclick="submitFinalRelease()" type="button">Отправить релиз на модерацию</button>
+</div>
 </div>
 </div>
 </div>
