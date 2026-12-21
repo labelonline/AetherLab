@@ -414,6 +414,7 @@
         if(!mobHeader) return;
         if(currentUser && window.innerWidth <= 768) mobHeader.classList.remove('hidden');
         else mobHeader.classList.add('hidden');
+        if(typeof window.syncMobileLayout === 'function') window.syncMobileLayout();
     }
     window.addEventListener('resize', updateResponsiveHeader);
 
@@ -789,8 +790,8 @@
         refreshUI();
         refreshUnreadIndicators();
         if(window.innerWidth <= 768) {
-            const sidebar = document.querySelector('.sidebar');
-            if(sidebar) sidebar.classList.remove('open');
+            if(typeof closeMobileSidebar === 'function') closeMobileSidebar();
+            else { const sidebar = document.querySelector('.sidebar'); if(sidebar) sidebar.classList.remove('open'); }
         }
     }
     

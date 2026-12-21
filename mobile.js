@@ -4,6 +4,7 @@
   const mq=window.matchMedia('(max-width: 768px)');
   let touchStartX=null;
   let touchStartY=null;
+  let titleObserver=null;
 
   function sidebar(){return document.querySelector('.sidebar');}
   function backdrop(){return document.getElementById('mobileSidebarBackdrop');}
@@ -12,12 +13,13 @@
     const s=sidebar();
     const b=backdrop();
     if(!s)return;
-    s.classList.toggle('open',!!open && mq.matches);
+    const active=!!open && mq.matches;
+    s.classList.toggle('open',active);
     if(b){
-      b.classList.toggle('open',!!open && mq.matches);
-      b.setAttribute('aria-hidden',open&&mq.matches?'false':'true');
+      b.classList.toggle('open',active);
+      b.setAttribute('aria-hidden',active?'false':'true');
     }
-    document.body.classList.toggle('mobile-nav-open',!!open && mq.matches);
+    document.body.classList.toggle('mobile-nav-open',active);
   }
 
   window.openMobileSidebar=function(){if(mq.matches)syncOpenState(true);};
@@ -32,11 +34,23 @@
     target.textContent=text||'AetherLab';
   }
 
+  function syncMobileHeaderVisibility(){
+    const mobHeader=document.getElementById('mobHeader');
+    const app=document.getElementById('appView');
+    if(!mobHeader)return;
+    const appVisible=!!(app && !app.classList.contains('hidden'));
+    const loggedIn=appVisible || (typeof currentUser!=='undefined' && !!currentUser);
+    if(loggedIn && mq.matches) mobHeader.classList.remove('hidden');
+    else mobHeader.classList.add('hidden');
+  }
+
   function bindTitle(){
     const source=document.getElementById('pageTitle');
     if(!source)return;
     updateMobileTitle();
-    new MutationObserver(updateMobileTitle).observe(source,{childList:true,subtree:true,characterData:true});
+    if(titleObserver) try{titleObserver.disconnect();}catch(e){}
+    titleObserver=new MutationObserver(updateMobileTitle);
+    titleObserver.observe(source,{childList:true,subtree:true,characterData:true});
   }
 
   document.addEventListener('click',function(e){
@@ -63,7 +77,7 @@
     const dx=x-touchStartX,dy=y-touchStartY;
     const s=sidebar();
     if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.35){
-      if(dx>0 && touchStartX<24 && !(s&&s.classList.contains('open')))syncOpenState(true);
+      if(dx>0 && touchStartX<26 && !(s&&s.classList.contains('open')))syncOpenState(true);
       else if(dx<0 && s&&s.classList.contains('open'))syncOpenState(false);
     }
     touchStartX=touchStartY=null;
@@ -71,11 +85,16 @@
 
   function viewportChanged(){
     if(!mq.matches)syncOpenState(false);
+    syncMobileHeaderVisibility();
     updateMobileTitle();
   }
+
+  window.syncMobileLayout=viewportChanged;
+
   if(typeof mq.addEventListener==='function')mq.addEventListener('change',viewportChanged);
   else mq.addListener(viewportChanged);
-  window.addEventListener('orientationchange',()=>setTimeout(viewportChanged,120));
+  window.addEventListener('resize',viewportChanged);
+  window.addEventListener('orientationchange',()=>setTimeout(viewportChanged,140));
 
   function init(){bindTitle();viewportChanged();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});

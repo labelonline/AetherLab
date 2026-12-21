@@ -289,3 +289,228 @@ img,video,canvas,svg{max-width:100%;}
   .overview-stats{grid-template-columns:1fr!important;}
   .mobile-header-title strong{max-width:44vw;}
 }
+/* ===== Mobile v2 — iOS/Telegram viewport fix + new sections (Cabinet Role, Artists, Release Form, Copy URL) ===== */
+@media(max-width:768px){
+  html,body{
+    height:100%!important;
+    height:100dvh!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  #aether-root{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+    position:relative!important;
+  }
+  .mobile-header{
+    flex:0 0 auto!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+  }
+  #appView,
+  .app{
+    flex:1 1 auto!important;
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:0!important;
+    margin:0!important;
+    overflow:hidden!important;
+    position:relative!important;
+  }
+  #appView.hidden,
+  .app.hidden{
+    display:none!important;
+  }
+  .content{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    box-sizing:border-box!important;
+    padding:14px 12px calc(36px + env(safe-area-inset-bottom,0px))!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+
+  /* Page header row + Copy URL button */
+  .aether-page-header-row{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
+    margin-bottom:14px!important;
+    flex-wrap:wrap!important;
+  }
+  .aether-page-header-row #pageTitle{
+    margin:0!important;
+    font-size:24px!important;
+    line-height:1.12!important;
+  }
+  .aether-copy-url-btn{
+    min-height:34px!important;
+    padding:6px 11px!important;
+    font-size:11.5px!important;
+    border-radius:999px!important;
+  }
+
+  /* Mobile sidebar NEW badges & collapse button */
+  .sidebar .menu-btn.has-new-badge{
+    margin-top:3px!important;
+    padding-right:52px!important;
+  }
+  .sidebar .sidebar-new-badge{
+    display:inline-flex!important;
+    top:50%!important;
+    right:10px!important;
+    transform:translateY(-50%)!important;
+  }
+  .sidebar .mil{
+    display:flex!important;
+    align-items:center!important;
+    min-width:0!important;
+  }
+
+  /* Cabinet Role section */
+  .cabinet-role-shell{
+    max-width:100%!important;
+    width:100%!important;
+  }
+  .cabinet-role-card{
+    padding:18px 15px!important;
+    border-radius:20px!important;
+  }
+  .cabinet-role-status-line{
+    font-size:18px!important;
+    gap:8px!important;
+    margin-bottom:10px!important;
+  }
+  .cabinet-role-pill{
+    font-size:12.5px!important;
+    padding:5px 12px!important;
+  }
+  .cabinet-role-question{
+    font-size:14px!important;
+    margin-bottom:18px!important;
+  }
+  .cabinet-role-upgrade-btn{
+    width:100%!important;
+  }
+  .cabinet-role-form-head{
+    margin-bottom:14px!important;
+  }
+  .cabinet-role-form-head h2{
+    font-size:18px!important;
+  }
+  .aether-consent-box-wrap{
+    padding:13px 12px!important;
+    gap:11px!important;
+    border-radius:15px!important;
+    margin:16px 0 18px!important;
+  }
+  .aether-consent-text{
+    font-size:12px!important;
+    line-height:1.55!important;
+  }
+
+  /* Artists section */
+  .artists-toolbar{
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:10px!important;
+    margin-bottom:14px!important;
+  }
+  .artists-search{
+    max-width:100%!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #btnAddArtist{
+    width:100%!important;
+  }
+  .artists-grid{
+    grid-template-columns:1fr!important;
+    gap:12px!important;
+  }
+  .artist-card{
+    padding:15px!important;
+    border-radius:18px!important;
+    gap:11px!important;
+  }
+  .artist-avatar-box{
+    width:48px!important;
+    height:48px!important;
+    min-width:48px!important;
+    border-radius:14px!important;
+    font-size:18px!important;
+  }
+  .artist-name-title{
+    font-size:15px!important;
+  }
+  .artist-icon-btn{
+    width:36px!important;
+    height:36px!important;
+    min-height:36px!important;
+  }
+  .artist-socials-grid{
+    grid-template-columns:1fr!important;
+    gap:0!important;
+  }
+  .artist-photo-editor{
+    gap:12px!important;
+  }
+
+  /* Release form Artist + feat. + Label + Dates */
+  .release-artist-feat-grid,
+  .release-date-grid{
+    grid-template-columns:1fr!important;
+    gap:0!important;
+  }
+  .artist-picker-btn{
+    min-height:48px!important;
+    padding:11px 13px!important;
+    border-radius:14px!important;
+    font-size:15px!important;
+  }
+  .artist-picker-menu{
+    position:relative!important;
+    top:6px!important;
+    margin-bottom:10px!important;
+  }
+  .btn-add-plus,.btn-add-minus{
+    min-height:48px!important;
+    min-width:46px!important;
+    flex:0 0 46px!important;
+  }
+
+  /* Auth & Questionnaire overlays on mobile */
+  #authView{
+    align-items:center!important;
+    padding:16px!important;
+    overflow-y:auto!important;
+  }
+  #authView .dialog{
+    width:100%!important;
+    max-width:380px!important;
+    padding:22px 16px!important;
+  }
+  #questionnaireView{
+    padding:14px 10px calc(28px + env(safe-area-inset-bottom,0px))!important;
+  }
+  .questionnaire-detail-grid{
+    grid-template-columns:1fr!important;
+  }
+  .artist-notice-dialog{
+    padding:26px 18px 22px!important;
+  }
+}
