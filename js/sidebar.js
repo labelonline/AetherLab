@@ -1,4 +1,4 @@
-/* AetherLab desktop sidebar collapse controller. */
+/* AetherLab desktop sidebar collapse controller with smooth auto-collapse on New Release. */
 (function(){
     'use strict';
     const STORAGE_KEY='aetherlab_sidebar_collapsed_v1';
@@ -8,6 +8,11 @@
         en:{collapse:'Collapse sidebar',expand:'Expand sidebar'},
         uk:{collapse:'Згорнути бічну панель',expand:'Розгорнути бічну панель'}
     };
+    let autoCollapsedForNewRelease=false;
+    let transitionTimer=null;
+    let pendingCollapseTimer=null;
+    let pendingRaf1=null;
+    let pendingRaf2=null;
 
     function sidebar(){ return document.querySelector('.sidebar'); }
     function currentLang(){
@@ -22,6 +27,20 @@
     function saveCollapsed(value){
         try{localStorage.setItem(STORAGE_KEY,value?'1':'0');}catch(e){}
     }
+    function cancelPendingCollapse(){
+        if(pendingCollapseTimer){ clearTimeout(pendingCollapseTimer); pendingCollapseTimer=null; }
+        if(pendingRaf1){ cancelAnimationFrame(pendingRaf1); pendingRaf1=null; }
+        if(pendingRaf2){ cancelAnimationFrame(pendingRaf2); pendingRaf2=null; }
+    }
+    function markTransitioning(s){
+        if(!s || !mq.matches) return;
+        s.classList.add('sidebar-transitioning');
+        if(transitionTimer) clearTimeout(transitionTimer);
+        transitionTimer=setTimeout(function(){
+            s.classList.remove('sidebar-transitioning');
+            transitionTimer=null;
+        }, 460);
+    }
     function updateButton(){
         const s=sidebar();
         const btn=document.getElementById('sidebarCollapseBtn');
@@ -33,10 +52,16 @@
         btn.setAttribute('aria-label',text);
         btn.setAttribute('aria-expanded',collapsed?'false':'true');
     }
-    function setCollapsed(value,persist=true){
+    function setCollapsed(value,persist=true,animate=false){
         const s=sidebar();
         if(!s)return;
         const shouldCollapse=!!value&&mq.matches;
+        const wasCollapsed=s.classList.contains('collapsed');
+        if(animate && mq.matches && wasCollapsed!==shouldCollapse){
+            markTransitioning(s);
+            // Force style recalc before toggling so the width glide always animates visibly
+            void s.offsetWidth;
+        }
         s.classList.toggle('collapsed',shouldCollapse);
         document.documentElement.classList.toggle('aether-sidebar-collapsed',shouldCollapse);
         if(persist)saveCollapsed(shouldCollapse);
@@ -48,17 +73,68 @@
         s.querySelectorAll('.menu-btn').forEach(btn=>{
             if(btn.id==='sidebarCollapseBtn')return;
             const label=btn.querySelector('.mil > span:not(.ico)');
-            if(label&&label.textContent.trim())btn.setAttribute('title',label.textContent.trim());
+            if(label&&label.textContent.trim()){
+                const text=label.textContent.trim();
+                btn.setAttribute('title',text);
+                btn.setAttribute('data-sidebar-label',text);
+            }
         });
         const profile=document.querySelector('.profile-card');
-        if(profile&&!profile.title)profile.title='Профиль';
+        if(profile){
+            if(!profile.title)profile.title='Профиль';
+            profile.setAttribute('data-sidebar-label','Профиль');
+        }
     }
 
     window.toggleSidebarCollapsed=function(force){
         const s=sidebar();
         if(!s||!mq.matches)return;
+        cancelPendingCollapse();
+        autoCollapsedForNewRelease=false;
         const next=typeof force==='boolean'?force:!s.classList.contains('collapsed');
-        setCollapsed(next,true);
+        setCollapsed(next,true,true);
+    };
+
+    window.syncSidebarForSection=function(section){
+        const s=sidebar();
+        if(!s||!mq.matches)return;
+        cancelPendingCollapse();
+
+        if(section==='newRelease'){
+            if(typeof collapseSidebarMenus==='function'){
+                try{ collapseSidebarMenus(); }catch(e){}
+            }
+            if(!s.classList.contains('collapsed')){
+                autoCollapsedForNewRelease=true;
+                // Wait for the New Release section to paint first so the user sees
+                // the sidebar smoothly fold closed right as the section opens.
+                pendingRaf1=requestAnimationFrame(function(){
+                    pendingRaf1=null;
+                    pendingRaf2=requestAnimationFrame(function(){
+                        pendingRaf2=null;
+                        pendingCollapseTimer=setTimeout(function(){
+                            pendingCollapseTimer=null;
+                            const sec=typeof currentSection!=='undefined'?currentSection:'';
+                            if(sec==='newRelease'||sec==='trackEdit'){
+                                setCollapsed(true,false,true);
+                            }
+                        }, 45);
+                    });
+                });
+            }
+            return;
+        }
+
+        if(section==='trackEdit'){
+            return;
+        }
+
+        if(autoCollapsedForNewRelease){
+            autoCollapsedForNewRelease=false;
+            if(!storedCollapsed() && s.classList.contains('collapsed')){
+                setCollapsed(false,false,true);
+            }
+        }
     };
 
     // Parent icons need their labels to choose a submenu. When clicked in icon-only
@@ -71,16 +147,29 @@
         ev.preventDefault();
         ev.stopPropagation();
         if(typeof ev.stopImmediatePropagation==='function')ev.stopImmediatePropagation();
+        cancelPendingCollapse();
+        autoCollapsedForNewRelease=false;
         const menuId=parent.getAttribute('data-nav-toggle');
-        setCollapsed(false,true);
+        setCollapsed(false,true,true);
         if(menuId&&typeof window.toggleNavMenu==='function'){
-            setTimeout(()=>window.toggleNavMenu(menuId),0);
+            setTimeout(()=>window.toggleNavMenu(menuId),60);
         }
     },true);
 
     function syncViewport(){
-        if(mq.matches)setCollapsed(storedCollapsed(),false);
-        else setCollapsed(false,false);
+        cancelPendingCollapse();
+        if(mq.matches){
+            const sec=typeof currentSection!=='undefined'?currentSection:'';
+            if(sec==='newRelease'||sec==='trackEdit'){
+                autoCollapsedForNewRelease=!storedCollapsed();
+                setCollapsed(true,false,false);
+            } else {
+                setCollapsed(storedCollapsed(),false,false);
+            }
+        } else {
+            autoCollapsedForNewRelease=false;
+            setCollapsed(false,false,false);
+        }
     }
     function init(){
         addMenuTitles();

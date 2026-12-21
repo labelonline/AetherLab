@@ -807,6 +807,7 @@
         const titles = { 'overview': 'Обзор', 'newRelease': 'Новый релиз', 'news': 'Новости', 'guide': 'Инструкция', 'adminContent': 'Новости и инструкция', 'adminUsers': 'Управление кабинетами', 'questionnaires': 'Анкеты', 'adminReleases': 'Все релизы', 'adminDeleted': 'Удаленные', 'userChat': 'Поддержка', 'adminChats': 'Поддержка', 'karaoke': 'Караоке текст', 'promoLinks': 'Промо-ссылки', 'cabinetRole': 'Роль кабинета', 'artists': 'Артисты' };
         document.getElementById('pageTitle').innerText = titles[section] || 'Раздел';
         if(typeof window.syncPageCopyUrlButton === 'function') window.syncPageCopyUrlButton();
+        if(typeof window.syncSidebarForSection === 'function') window.syncSidebarForSection(section);
         refreshUI();
         checkNotifications();
         if(window.innerWidth <= 768) {

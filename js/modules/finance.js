@@ -533,6 +533,7 @@
         if(!currentUser) return;
         if(!canCurrentUserOpenFinance()){ if(typeof openFinancialReportsLocked==='function') openFinancialReportsLocked(); return; }
         try{ currentSection='financialReports'; }catch(e){}
+        if(typeof window.syncSidebarForSection==='function') window.syncSidebarForSection('financialReports');
         document.querySelectorAll('.view-section').forEach(el=>{el.classList.add('hidden');el.classList.remove('fade-in');});
         const sec=document.getElementById('sec-financialReports'); if(sec){sec.classList.remove('hidden');void sec.offsetWidth;sec.classList.add('fade-in');}
         document.querySelectorAll('.sidebar .menu-btn').forEach(b=>b.classList.remove('active'));
