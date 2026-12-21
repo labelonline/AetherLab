@@ -39,6 +39,8 @@
     Object.assign(dictionaries.en, {"Напишите комментарий...": "Write a comment...", "В кабинете с ролью Артист автоматически используется лейбл AetherLab. Для указания собственного лейбла перейдите на роль «Лейбл».": "An Artist account automatically uses the AetherLab label. To set your own label name, switch to the “Label” role."});
     Object.assign(dictionaries.uk, {"Напишите комментарий...": "Напишіть коментар...", "В кабинете с ролью Артист автоматически используется лейбл AetherLab. Для указания собственного лейбла перейдите на роль «Лейбл».": "У кабінеті з роллю Артист автоматично використовується лейбл AetherLab. Щоб вказувати власний лейбл, перейдіть на роль «Лейбл»."});
 
+    Object.assign(dictionaries.en, {"Добавьте WAV-аудиофайл, чтобы заполнить данные трека.": "Add a WAV audio file to fill in track details.", "Укажите в секундах, например 90": "Enter seconds, e.g. 90", "Позиция воспроизведения": "Playback position", "3000×3000": "3000×3000"});
+    Object.assign(dictionaries.uk, {"Добавьте WAV-аудиофайл, чтобы заполнить данные трека.": "Додайте WAV-аудіофайл, щоб заповнити дані треку.", "Укажите в секундах, например 90": "Вкажіть у секундах, наприклад 90", "Позиция воспроизведения": "Позиція відтворення", "3000×3000": "3000×3000"});
     let currentLang = 'ru';
     let selectedFirstLanguage = null;
     let observer = null;

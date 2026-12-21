@@ -68,6 +68,8 @@
         const coverTech = document.getElementById('coverTechnicalCheck'); if(coverTech){ coverTech.classList.add('hidden'); coverTech.innerHTML=''; }
         if(typeof aetherClearModerationInlineIssues === 'function') aetherClearModerationInlineIssues();
         window.editingOriginalReleaseForComment = null;
+        if(typeof nrParkInlineDrawerImmediate === 'function') nrParkInlineDrawerImmediate();
+        editTrackId = null;
         currentDraftId = null; 
         isDraftDirty = false; 
         document.querySelectorAll('.error-field').forEach(el => el.classList.remove('error-field'));
@@ -103,6 +105,8 @@
                 rejectBox.innerHTML = '';
             }
         }
+        if(typeof nrParkInlineDrawerImmediate === 'function') nrParkInlineDrawerImmediate();
+        editTrackId = null;
         currentDraftId = id; 
         window.editingOriginalReleaseForComment = JSON.parse(JSON.stringify(r || {}));
         bindReleaseChangeCommentWatcher();
@@ -288,33 +292,243 @@
         });
         input.value = ""; 
     }
+    let __nrDrawerCloseTimer = null;
+    let __nrDrawerSettleTimer = null;
+
+    function nrAudioIcon(kind) {
+        if(kind === 'pause') return '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
+        return '<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>';
+    }
+
+    function nrFormatTrackTime(sec) {
+        sec = Math.max(0, Number(sec) || 0);
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function nrBuildStatusBadgesHTML(t) {
+        const filledChip = t.isFilled
+            ? '<span class="nr-status-chip is-ok">✓ Заполнено</span>'
+            : '<span class="nr-status-chip is-err">! Требует заполнения</span>';
+        const uploadChip = t.cloudinaryPending
+            ? '<span class="nr-status-chip is-warn">⏳ Загружается файл</span>'
+            : (t.cloudinaryError
+                ? `<span class="nr-status-chip is-err">Ошибка Cloudinary: ${escapeHTML(t.cloudinaryError)}</span>`
+                : '<span class="nr-status-chip is-ok">✓ Файл загружен</span>');
+        return filledChip + uploadChip;
+    }
+
+    function nrParkInlineDrawerImmediate() {
+        if(__nrDrawerCloseTimer) { clearTimeout(__nrDrawerCloseTimer); __nrDrawerCloseTimer = null; }
+        if(__nrDrawerSettleTimer) { clearTimeout(__nrDrawerSettleTimer); __nrDrawerSettleTimer = null; }
+        const drawer = document.getElementById('nrInlineTrackDrawer');
+        const park = document.getElementById('nrTrackDrawerPark');
+        if(drawer) {
+            drawer.classList.remove('is-open', 'is-settled');
+            if(park && drawer.parentElement !== park) park.appendChild(drawer);
+        }
+        document.querySelectorAll('#draftTracksList .nr-track-item.is-editing').forEach(el => el.classList.remove('is-editing'));
+        document.querySelectorAll('#draftTracksList .nr-edit-btn.is-active').forEach(el => el.classList.remove('is-active'));
+    }
+
+    function nrBindNeonDraftPlayers(list) {
+        if(!list) return;
+        list.querySelectorAll('.nr-track-player-card').forEach(card => {
+            if(card.dataset.nrBound === '1') return;
+            card.dataset.nrBound = '1';
+            const audio = card.querySelector('audio.nr-track-native-audio');
+            const playBtn = card.querySelector('.nr-play-btn');
+            const timeEl = card.querySelector('.nr-player-time');
+            const progress = card.querySelector('.nr-player-progress');
+            const fill = card.querySelector('.nr-player-progress-fill');
+            if(!audio) return;
+
+            const update = () => {
+                const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+                const cur = audio.currentTime || 0;
+                if(playBtn) playBtn.innerHTML = audio.paused ? nrAudioIcon('play') : nrAudioIcon('pause');
+                card.classList.toggle('is-playing', !audio.paused);
+                if(timeEl) {
+                    const fallbackDur = card.dataset.duration || '0:00';
+                    const durText = dur ? nrFormatTrackTime(dur) : fallbackDur;
+                    timeEl.textContent = `${nrFormatTrackTime(cur)} / ${durText}`;
+                }
+                if(fill) fill.style.width = dur ? (Math.min(100, Math.max(0, (cur / dur) * 100)) + '%') : '0%';
+            };
+
+            playBtn && playBtn.addEventListener('click', () => {
+                document.querySelectorAll('audio').forEach(a => { if(a !== audio && !a.paused) a.pause(); });
+                if(audio.paused) audio.play().catch(() => {});
+                else audio.pause();
+                update();
+            });
+
+            const seekAt = (clientX) => {
+                if(!progress || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+                const rect = progress.getBoundingClientRect();
+                const pct = Math.min(1, Math.max(0, (clientX - rect.left) / Math.max(1, rect.width)));
+                audio.currentTime = pct * audio.duration;
+                update();
+            };
+
+            let dragging = false;
+            progress && progress.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                try { progress.setPointerCapture(e.pointerId); } catch(err) {}
+                seekAt(e.clientX);
+            });
+            progress && progress.addEventListener('pointermove', (e) => {
+                if(dragging) seekAt(e.clientX);
+            });
+            const stopDrag = () => { dragging = false; };
+            progress && progress.addEventListener('pointerup', stopDrag);
+            progress && progress.addEventListener('pointercancel', stopDrag);
+
+            ['loadedmetadata','durationchange','timeupdate','play','pause','ended','seeking','seeked'].forEach(ev => audio.addEventListener(ev, update));
+            update();
+        });
+    }
+
     function renderDraftTracks() {
         const list = document.getElementById('draftTracksList');
-        list.innerHTML = draftRelease.tracks.map((t, idx) => {
-            const filledLabel = t.isFilled ? '<span style="color:var(--success); font-size: 11px;">✓ Заполнено</span>' : '<span style="color:var(--danger); font-size: 11px; font-weight:bold;">! Требует заполнения</span>';
-            const uploadLabel = t.cloudinaryPending ? '<span style="color:var(--warning); font-size: 11px; font-weight:bold;">⏳ Загружается файл</span>' : (t.cloudinaryError ? `<span style="color:var(--danger); font-size: 11px; font-weight:bold;">Ошибка Cloudinary: ${escapeHTML(t.cloudinaryError)}</span>` : '<span style="color:var(--success); font-size: 11px;">✓ Файл загружен</span>');
-            const statusLabel = `${filledLabel} &nbsp; ${uploadLabel}`;
-            const title = escapeHTML(t.title || 'Без названия');
-            const filename = escapeHTML(t.filename || 'Аудиофайл');
-            const audio = t.audioFile ? `<div style="margin-top:12px;"><audio controls preload="metadata" data-title="${filename}" src="${t.audioFile}"></audio></div>` : '';
+        if(!list) return;
+        const tracks = Array.isArray(draftRelease.tracks) ? draftRelease.tracks : [];
+
+        if(!tracks.length) {
+            nrParkInlineDrawerImmediate();
+            editTrackId = null;
+            list.innerHTML = '<div class="nr-tracks-empty">Добавьте WAV-аудиофайл, чтобы заполнить данные трека.</div>';
+            return;
+        }
+
+        // Check if track IDs & order match what is already rendered so we can update
+        // statuses/durations in-place without interrupting playback or open inline editing!
+        const existingItems = Array.from(list.querySelectorAll('.nr-track-item'));
+        const existingIds = existingItems.map(el => String(el.dataset.trackId || ''));
+        const targetIds = tracks.map(t => String(t.id));
+        const sameList = existingIds.length === targetIds.length && existingIds.every((id, i) => id === targetIds[i]);
+
+        if(sameList) {
+            tracks.forEach((t, idx) => {
+                const item = existingItems[idx];
+                const card = item.querySelector('.nr-track-player-card');
+                const badges = item.querySelector('.nr-player-badges');
+                const fnameEl = item.querySelector('.nr-player-filename');
+                const timeEl = item.querySelector('.nr-player-time');
+                const audio = item.querySelector('audio.nr-track-native-audio');
+                if(card) {
+                    card.classList.toggle('needs-fill', !t.isFilled);
+                    if(t.duration) card.dataset.duration = t.duration;
+                }
+                if(badges) badges.innerHTML = nrBuildStatusBadgesHTML(t);
+                if(fnameEl) fnameEl.textContent = t.filename || t.title || 'Аудиофайл';
+                if(timeEl && audio && (!Number.isFinite(audio.duration) || audio.duration <= 0) && t.duration) {
+                    timeEl.textContent = `0:00 / ${t.duration}`;
+                }
+                const isEditingThis = editTrackId !== null && String(editTrackId) === String(t.id);
+                item.classList.toggle('is-editing', isEditingThis);
+                const editBtn = item.querySelector('.nr-edit-btn');
+                if(editBtn) editBtn.classList.toggle('is-active', isEditingThis);
+            });
+            return;
+        }
+
+        // Preserve open inline drawer before rebuilding the list DOM
+        const wasOpenId = (editTrackId !== null && tracks.some(t => String(t.id) === String(editTrackId))) ? editTrackId : null;
+        const drawer = document.getElementById('nrInlineTrackDrawer');
+        const wasOpenClass = !!(drawer && drawer.classList.contains('is-open'));
+        const park = document.getElementById('nrTrackDrawerPark');
+        if(drawer && park && drawer.parentElement !== park) {
+            park.appendChild(drawer);
+        }
+
+        const pencilSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>';
+        const trashSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+
+        list.innerHTML = tracks.map((t) => {
+            const sid = escapeAttr(String(t.id));
+            const filename = escapeHTML(t.filename || t.title || 'Аудиофайл');
+            const durText = escapeHTML(t.duration || '0:00');
+            const srcAttr = escapeAttr(t.audioFile || '');
+            const isEditingThis = wasOpenId !== null && String(wasOpenId) === String(t.id);
             const tech = typeof aetherTrackTechChipsHTML === 'function' ? aetherTrackTechChipsHTML(t) : '';
-            return `<div class="track-list-item" style="${!t.isFilled ? 'border-color: var(--danger);' : ''}"><div style="flex:1;min-width:0;"><div style="font-weight: 500; font-size: 15px;">${idx+1}. ${title}</div><div class="text-sm" style="margin-top:4px;">${filename} &nbsp;|&nbsp; ${statusLabel}</div>${tech}${audio}</div><div style="display: flex; gap: 8px; flex-wrap:wrap;"><button class="btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="openTrackEdit(${t.id})">Редактировать</button><button class="btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="removeDraftTrack(${t.id})">Удалить</button></div></div>`;
+            return `<div class="nr-track-item${isEditingThis ? ' is-editing' : ''}" data-track-id="${sid}">
+                <div class="nr-track-player-card${!t.isFilled ? ' needs-fill' : ''}" data-duration="${durText}">
+                    ${t.audioFile ? `<audio class="nr-track-native-audio" preload="metadata" data-aether-player-bound="1" src="${srcAttr}"></audio>` : ''}
+                    <button type="button" class="nr-play-btn" title="Воспроизвести" aria-label="Воспроизвести">${nrAudioIcon('play')}</button>
+                    <div class="nr-player-body">
+                        <div class="nr-player-top-line">
+                            <div class="nr-player-time">0:00 / ${durText}</div>
+                            <div class="nr-player-progress" role="slider" aria-label="Позиция воспроизведения"><div class="nr-player-progress-fill"></div></div>
+                        </div>
+                        <div class="nr-player-meta-line">
+                            <span class="nr-player-filename">${filename}</span>
+                            <span class="nr-player-badges">${nrBuildStatusBadgesHTML(t)}</span>
+                        </div>
+                        ${tech}
+                    </div>
+                    <div class="nr-player-actions">
+                        <button type="button" class="nr-action-circle nr-edit-btn${isEditingThis ? ' is-active' : ''}" title="Редактировать" aria-label="Редактировать" onclick="openTrackEdit('${sid}')">${pencilSvg}</button>
+                        <button type="button" class="nr-action-circle nr-delete-btn" title="Удалить" aria-label="Удалить" onclick="removeDraftTrack('${sid}')">${trashSvg}</button>
+                    </div>
+                </div>
+                <div class="nr-track-drawer-slot" data-track-id="${sid}"></div>
+            </div>`;
         }).join('');
-        if(typeof aetherUpgradeAllAudioPlayers === 'function') aetherUpgradeAllAudioPlayers(list);
+
+        nrBindNeonDraftPlayers(list);
+
+        if(wasOpenId !== null && wasOpenClass && drawer) {
+            const slot = list.querySelector(`.nr-track-drawer-slot[data-track-id="${CSS && CSS.escape ? CSS.escape(String(wasOpenId)) : String(wasOpenId)}"]`);
+            if(slot) {
+                slot.appendChild(drawer);
+                drawer.classList.add('is-open', 'is-settled');
+            }
+        }
         const editingRelease = appState.releases.find(r => String(r.id) === String(currentDraftId));
         if(editingRelease && editingRelease.status === 'Отклонён' && typeof aetherApplyModerationIssuesToReleaseForm === 'function') setTimeout(() => aetherApplyModerationIssuesToReleaseForm(editingRelease), 0);
     }
-    function removeDraftTrack(id) { draftRelease.tracks = draftRelease.tracks.filter(t => t.id !== id); isDraftDirty = true; renderDraftTracks(); }
-    
+
+    function removeDraftTrack(id) {
+        if(editTrackId !== null && String(editTrackId) === String(id)) {
+            nrParkInlineDrawerImmediate();
+            editTrackId = null;
+        }
+        draftRelease.tracks = draftRelease.tracks.filter(t => String(t.id) !== String(id));
+        isDraftDirty = true;
+        renderDraftTracks();
+    }
+
     function openTrackEdit(id) {
-        const t = draftRelease.tracks.find(x => x.id === id); editTrackId = id; document.querySelectorAll('.error-field').forEach(el => el.classList.remove('error-field'));
-        ['title','version','lang','lyrics','explicit','isrc','previewStart'].forEach(k => { const el = document.getElementById('t_'+k); if(el) el.value = t[k] || ''; }); 
+        const drawer = document.getElementById('nrInlineTrackDrawer');
+        const list = document.getElementById('draftTracksList');
+        const t = draftRelease.tracks.find(x => String(x.id) === String(id));
+        if(!t || !drawer || !list) return;
+
+        // Clicking pencil on the currently opened track smoothly closes the drawer
+        if(editTrackId !== null && String(editTrackId) === String(id) && drawer.classList.contains('is-open')) {
+            cancelTrackEdit();
+            return;
+        }
+
+        if(__nrDrawerCloseTimer) { clearTimeout(__nrDrawerCloseTimer); __nrDrawerCloseTimer = null; }
+        if(__nrDrawerSettleTimer) { clearTimeout(__nrDrawerSettleTimer); __nrDrawerSettleTimer = null; }
+
+        editTrackId = t.id;
+        drawer.querySelectorAll('.error-field').forEach(el => el.classList.remove('error-field'));
+        ['title','version','lang','lyrics','explicit','isrc','previewStart'].forEach(k => {
+            const el = document.getElementById('t_' + k);
+            if(el) el.value = t[k] || '';
+        });
         setTrackTypeValue(t.type || 'Original');
         const ttmlNameEl = document.getElementById('t_ttml_name');
         if(ttmlNameEl) ttmlNameEl.textContent = t.ttmlName || (t.ttmlText || t.ttmlFile || t.ttmlContent ? 'TTML-файл добавлен' : 'Файл не выбран');
         const ttmlInput = document.getElementById('t_ttml_file');
         if(ttmlInput) ttmlInput.value = '';
-        document.getElementById('te_filename').innerText = t.filename;
+        const fnEl = document.getElementById('te_filename');
+        if(fnEl) fnEl.innerText = t.filename || '';
+
         setAiUsageChecked('trackAiUsageBox', t.aiUsage || t.aiUsageOptions || t.aiUsageLabels || []);
         if(typeof window.setTrackAiProofValues === 'function') {
             window.setTrackAiProofValues(t.aiProofSubscription || t.aiSubscriptionProof || '', t.aiProofText || t.aiTextProof || '');
@@ -325,35 +539,57 @@
             if(textProof) textProof.value = t.aiProofText || t.aiTextProof || '';
         }
         if(typeof window.refreshTrackAiProofFields === 'function') window.refreshTrackAiProofFields();
-        const editAudioBox = document.getElementById('trackEditAudioPlayer');
         if(typeof aetherRenderTrackTechnicalCheck === 'function') aetherRenderTrackTechnicalCheck(t);
-        if(editAudioBox) {
-            if(t.audioFile) {
-                const safeFileName = escapeHTML(t.filename || t.title || 'Аудиофайл');
-                editAudioBox.innerHTML = `<audio controls preload="metadata" data-title="${safeFileName}" src="${t.audioFile}"></audio>`;
-                if(typeof aetherUpgradeAllAudioPlayers === 'function') aetherUpgradeAllAudioPlayers(editAudioBox);
-            } else {
-                editAudioBox.innerHTML = `<div class="empty-panel">Аудиофайл не добавлен.</div>`;
-            }
-        }
 
         setMultiVal('t_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (t.artist || ''), 'Артист');
-        const tFeatEl = document.getElementById('t_feat'); if(tFeatEl) tFeatEl.value = t.feat || '';
+        const tFeatEl = document.getElementById('t_feat');
+        if(tFeatEl) tFeatEl.value = t.feat || '';
         setMultiVal('t_author_container', t.author || '', 'Имя Фамилия');
         setMultiVal('t_comp_container', t.comp || '', 'Имя Фамилия');
 
         toggleLyricsByTrackType();
         refreshCustomSelectLabels();
-        document.getElementById('sec-newRelease').classList.add('hidden'); document.getElementById('sec-trackEdit').classList.remove('hidden');
+
+        // Highlight active track item & pencil button
+        list.querySelectorAll('.nr-track-item').forEach(el => {
+            const active = String(el.dataset.trackId) === String(t.id);
+            el.classList.toggle('is-editing', active);
+            const btn = el.querySelector('.nr-edit-btn');
+            if(btn) btn.classList.toggle('is-active', active);
+        });
+
+        const slot = Array.from(list.querySelectorAll('.nr-track-drawer-slot')).find(s => String(s.dataset.trackId) === String(t.id));
+        if(!slot) return;
+
+        // Reset to closed state before appending so the CSS grid glide always plays smoothly
+        drawer.classList.remove('is-open', 'is-settled');
+        slot.appendChild(drawer);
+        void drawer.offsetHeight;
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                drawer.classList.add('is-open');
+                __nrDrawerSettleTimer = setTimeout(() => {
+                    drawer.classList.add('is-settled');
+                    __nrDrawerSettleTimer = null;
+                }, 470);
+                try {
+                    const item = slot.closest('.nr-track-item');
+                    if(item) item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } catch(e) {}
+            });
+        });
         const editingRelease = appState.releases.find(r => String(r.id) === String(currentDraftId));
         if(typeof aetherApplyTrackModerationIssues === 'function') aetherApplyTrackModerationIssues(editingRelease);
     }
-    
+
     function saveTrackEdit() {
         const reqFields = ['t_title', 't_lang', 't_lyrics']; let hasErr = false;
-        reqFields.forEach(id => { const el = document.getElementById(id); if(!el.value) { el.classList.add('error-field'); hasErr = true; } });
-        
-        const artist = (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : getMultiVal('t_artist_container'); const author = getMultiVal('t_author_container'); const comp = getMultiVal('t_comp_container');
+        reqFields.forEach(id => { const el = document.getElementById(id); if(!el || !el.value) { if(el) el.classList.add('error-field'); hasErr = true; } });
+
+        const artist = (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : getMultiVal('t_artist_container');
+        const author = getMultiVal('t_author_container');
+        const comp = getMultiVal('t_comp_container');
         const resolvedTrackType = getTrackTypeValue();
         const typeSelect = document.getElementById('t_type');
         if(!resolvedTrackType) {
@@ -379,7 +615,8 @@
         }
 
         if(hasErr) return UI.alert("Ошибка", "Заполните все обязательные поля. Для полного ИИ, генерации музыки или текста ссылка на Google Drive или Яндекс Диск обязательна и должна вести на Google Drive или Яндекс Диск.");
-        const t = draftRelease.tracks.find(x => x.id === editTrackId);
+        const t = draftRelease.tracks.find(x => String(x.id) === String(editTrackId));
+        if(!t) return cancelTrackEdit();
         const lyricsEl = document.getElementById('t_lyrics');
         const lyricsValue = lyricsEl ? lyricsEl.value.trim() : '';
         const hasTTML = !!(t && (t.ttmlText || t.ttmlFile || t.ttmlContent));
@@ -387,30 +624,54 @@
             if(lyricsEl) lyricsEl.classList.add('error-field');
             return UI.alert('Нужен обычный текст', 'Вы добавили караоке-файл TTML, но не добавили обычный текст песни. Сначала вставьте обычный текст в поле «Текст песни», затем сохраните трек.');
         }
-        ['title','version','lang','lyrics','explicit','isrc','previewStart'].forEach(k => { const el = document.getElementById('t_'+k); if(el) t[k] = el.value; }); 
+        ['title','version','lang','lyrics','explicit','isrc','previewStart'].forEach(k => { const el = document.getElementById('t_' + k); if(el) t[k] = el.value; });
         t.type = resolvedTrackType;
         t.aiUsage = getAiUsageChecked('trackAiUsageBox');
         t.aiProofSubscription = aiProofState.needsSubscription ? aiProofState.subscriptionUrl : '';
         t.aiProofText = aiProofState.needsText ? aiProofState.textUrl : '';
-        t.artist = artist; t.feat = (document.getElementById('t_feat') ? document.getElementById('t_feat').value.trim() : ''); t.author = author; t.comp = comp;
+        t.artist = artist;
+        t.feat = (document.getElementById('t_feat') ? document.getElementById('t_feat').value.trim() : '');
+        t.author = author;
+        t.comp = comp;
 
-        t.isFilled = true; isDraftDirty = true;
+        t.isFilled = true;
+        isDraftDirty = true;
         updateReleaseChangeComment();
-        cancelTrackEdit(); renderDraftTracks();
+        cancelTrackEdit();
+        renderDraftTracks();
+    }
 
-    }
-    
     function cancelTrackEdit() {
-        const editAudioBox = document.getElementById('trackEditAudioPlayer');
-        if(editAudioBox) {
-            editAudioBox.querySelectorAll('audio').forEach(a => { try { a.pause(); } catch(e){} });
-            editAudioBox.innerHTML = '';
-        }
-        document.getElementById('sec-trackEdit').classList.add('hidden');
-        document.getElementById('sec-newRelease').classList.remove('hidden');
+        const drawer = document.getElementById('nrInlineTrackDrawer');
+        const park = document.getElementById('nrTrackDrawerPark');
         editTrackId = null;
+
+        document.querySelectorAll('#draftTracksList .nr-track-item.is-editing').forEach(el => el.classList.remove('is-editing'));
+        document.querySelectorAll('#draftTracksList .nr-edit-btn.is-active').forEach(el => el.classList.remove('is-active'));
+
+        if(__nrDrawerSettleTimer) { clearTimeout(__nrDrawerSettleTimer); __nrDrawerSettleTimer = null; }
+        if(__nrDrawerCloseTimer) { clearTimeout(__nrDrawerCloseTimer); __nrDrawerCloseTimer = null; }
+
+        if(drawer) {
+            drawer.classList.remove('is-settled');
+            void drawer.offsetHeight;
+            drawer.classList.remove('is-open');
+            __nrDrawerCloseTimer = setTimeout(() => {
+                if(editTrackId === null && park && drawer.parentElement !== park && !drawer.classList.contains('is-open')) {
+                    park.appendChild(drawer);
+                }
+                __nrDrawerCloseTimer = null;
+            }, 460);
+        }
+
+        const secTE = document.getElementById('sec-trackEdit');
+        if(secTE) secTE.classList.add('hidden');
+        const secNR = document.getElementById('sec-newRelease');
+        if(secNR && typeof currentSection !== 'undefined' && currentSection === 'newRelease') {
+            secNR.classList.remove('hidden');
+        }
     }
-    
+
     // Отправка на модерацию: сначала догружаем файлы в Cloudinary, потом в Firebase кладём только ссылки.
     async function submitFinalRelease() {
         if(window.__kiteSubmitFinalBusy) return;
