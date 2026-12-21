@@ -396,6 +396,12 @@
         });
 
         if(!getMultiVal('r_artist_container')) { document.getElementById('r_artist_container').classList.add('error-field'); hasError = true; }
+        const labelGroupEl = document.getElementById('r_label_group');
+        const labelInputEl = document.getElementById('r_label');
+        if(labelGroupEl && !labelGroupEl.classList.contains('hidden') && labelInputEl && !labelInputEl.value.trim()) {
+            labelInputEl.classList.add('error-field');
+            hasError = true;
+        }
         if(!draftRelease.coverFile) { document.getElementById('r_cover_box').classList.add('error-field'); hasError = true; }
         if(hasError) return UI.alert("Ошибка", "Заполните обязательные поля релиза.");
         if(window.AetherLabValidateReleaseDates && !window.AetherLabValidateReleaseDates(true)) return;
