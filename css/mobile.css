@@ -382,29 +382,62 @@ img,video,canvas,svg{max-width:100%;}
   }
 
   /* Cabinet Role section */
-  .cabinet-role-shell{
+  .cabinet-role-shell,
+  .cabinet-role-form-shell{
     max-width:100%!important;
     width:100%!important;
+  }
+  .roles-section-head{
+    margin-bottom:14px!important;
+    gap:10px!important;
+  }
+  .roles-section-title{
+    font-size:22px!important;
+  }
+  .roles-plans-grid{
+    grid-template-columns:1fr!important;
+    gap:22px!important;
+    padding-top:14px!important;
+  }
+  .role-plan-card{
+    padding:22px 16px 20px!important;
+    border-radius:20px!important;
+  }
+  .role-current-badge{
+    top:-12px!important;
+    right:14px!important;
+    font-size:11px!important;
+    padding:4px 12px!important;
+  }
+  .role-plan-icon{
+    width:36px!important;
+    height:36px!important;
+    min-width:36px!important;
+    border-radius:11px!important;
+  }
+  .role-plan-name{
+    font-size:21px!important;
+  }
+  .role-plan-subtitle{
+    font-size:13px!important;
+    margin-bottom:18px!important;
+  }
+  .role-plan-cta-btn{
+    width:100%!important;
+    min-height:46px!important;
+    font-size:14px!important;
+    margin-bottom:20px!important;
+  }
+  .role-feature-item{
+    font-size:13.5px!important;
   }
   .cabinet-role-card{
     padding:18px 15px!important;
     border-radius:20px!important;
   }
-  .cabinet-role-status-line{
-    font-size:18px!important;
-    gap:8px!important;
-    margin-bottom:10px!important;
-  }
   .cabinet-role-pill{
-    font-size:12.5px!important;
-    padding:5px 12px!important;
-  }
-  .cabinet-role-question{
-    font-size:14px!important;
-    margin-bottom:18px!important;
-  }
-  .cabinet-role-upgrade-btn{
-    width:100%!important;
+    font-size:12px!important;
+    padding:5px 11px!important;
   }
   .cabinet-role-form-head{
     margin-bottom:14px!important;

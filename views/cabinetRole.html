@@ -1,19 +1,84 @@
 <div class="view-section hidden" id="sec-cabinetRole">
 <div class="aether-new-badge-row">
 <span class="aether-new-badge">NEW</span>
-<span class="text-sm">Управление ролью и тарифом вашего кабинета</span>
-</div>
-<div class="cabinet-role-shell">
-<div class="cabinet-role-card" id="cabinetRoleIntroPanel">
-<div class="cabinet-role-status-line">
-<span>Ваша роль:</span>
-<span class="cabinet-role-pill" id="cabinetRoleCurrentValue">Артист</span>
-</div>
-<p class="cabinet-role-question">Желаете повысить свой тариф до роли Лейбл?</p>
-<button class="btn-primary cabinet-role-upgrade-btn" id="btnUpgradeRoleOpen" onclick="openRoleUpgradeForm()" type="button">Повысить роль</button>
+<span class="text-sm">Выберите подходящую роль для вашего кабинета</span>
 </div>
 
-<div class="cabinet-role-card hidden" id="cabinetRoleFormPanel">
+<div class="cabinet-role-shell" id="cabinetRoleIntroPanel">
+<div class="roles-section-head">
+<h2 class="roles-section-title">Роли</h2>
+<div class="roles-admin-current hidden" id="cabinetRoleAdminBanner">
+<span>Ваша роль:</span>
+<span class="cabinet-role-pill" id="cabinetRoleCurrentValue">Администратор</span>
+</div>
+</div>
+
+<div class="roles-plans-grid">
+<!-- Карточка 1: Артист -->
+<div class="role-plan-card" data-role-card="Artist" id="roleCardArtist">
+<div class="role-current-badge hidden" id="roleBadgeArtist">Ваша роль</div>
+
+<div class="role-plan-head">
+<div class="role-plan-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+</div>
+<div class="role-plan-name">Артист</div>
+</div>
+
+<p class="role-plan-subtitle">Выпускайте музыку только для себя.</p>
+
+<div class="role-feature-group">
+<div class="role-feature-group-title">Всё что доступно:</div>
+<ul class="role-feature-list">
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>1 артист</span></li>
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Смена профиля артиста (описание, соц. сети, аватарка)</span></li>
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Добавлять артистов на feat.</span></li>
+</ul>
+</div>
+
+<div class="role-feature-group role-feature-group-locked">
+<div class="role-feature-group-title">Всё что не доступно:</div>
+<ul class="role-feature-list">
+<li class="role-feature-item is-no"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span><span>Удалять артиста</span></li>
+<li class="role-feature-item is-no"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span><span>Добавлять артиста</span></li>
+<li class="role-feature-item is-no"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span><span>Добавлять больше чем одного основного артиста</span></li>
+<li class="role-feature-item is-no"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span><span>Изменять имя артиста</span></li>
+</ul>
+</div>
+</div>
+
+<!-- Карточка 2: Лейбл -->
+<div class="role-plan-card role-plan-card-label" data-role-card="Label" id="roleCardLabel">
+<div class="role-current-badge hidden" id="roleBadgeLabel">Ваша роль</div>
+
+<div class="role-plan-head">
+<div class="role-plan-icon role-plan-icon-label" aria-hidden="true">
+<svg viewBox="0 0 24 24"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"></path><path d="M4 21h16"></path></svg>
+</div>
+<div class="role-plan-name">Лейбл</div>
+</div>
+
+<p class="role-plan-subtitle">Выпускайте музыку для себя и для других.</p>
+
+<button class="role-plan-cta-btn" id="btnUpgradeRoleOpen" onclick="openRoleUpgradeForm()" type="button">Перейти на роль «Лейбл»</button>
+
+<div class="role-feature-group">
+<div class="role-feature-group-title">Всё что доступно:</div>
+<ul class="role-feature-list">
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Вся роль «Артист»</span></li>
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Удалять артиста</span></li>
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Добавлять артиста</span></li>
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Добавлять больше чем одного основного артиста</span></li>
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Изменять имя артиста</span></li>
+<li class="role-feature-item is-ok"><span class="role-feature-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Ставить свой лейбл</span></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+
+<div class="cabinet-role-form-shell hidden" id="cabinetRoleFormPanel">
+<div class="cabinet-role-card">
 <div class="cabinet-role-form-head">
 <h2>Заявка на роль Лейбл</h2>
 <button class="btn-outline" onclick="closeRoleUpgradeForm()" style="padding:8px 14px;font-size:13px;" type="button">← Назад</button>

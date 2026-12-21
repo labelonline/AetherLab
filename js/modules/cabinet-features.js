@@ -151,10 +151,41 @@
     function renderCabinetRole() {
         const u = getCurrentUserSafe();
         if (!u) return;
+
+        const isMain = isMainAdminSafe(u);
+        const rawRole = isMain ? 'Administrator' : String(u.role || 'Artist');
+        const isArtistCurrent = !isMain && rawRole === 'Artist';
+        const isLabelCurrent = !isMain && rawRole === 'Label';
+        const isAdminCurrent = isMain || rawRole === 'Administrator';
+
+        const artistCard = document.getElementById('roleCardArtist');
+        const labelCard = document.getElementById('roleCardLabel');
+        const artistBadge = document.getElementById('roleBadgeArtist');
+        const labelBadge = document.getElementById('roleBadgeLabel');
+        const adminBanner = document.getElementById('cabinetRoleAdminBanner');
         const roleEl = document.getElementById('cabinetRoleCurrentValue');
+        const upgradeBtn = document.getElementById('btnUpgradeRoleOpen');
+
+        if (artistCard) artistCard.classList.toggle('is-current-role', isArtistCurrent);
+        if (labelCard) labelCard.classList.toggle('is-current-role', isLabelCurrent);
+        if (artistBadge) artistBadge.classList.toggle('hidden', !isArtistCurrent);
+        if (labelBadge) labelBadge.classList.toggle('hidden', !isLabelCurrent);
+
+        if (adminBanner) adminBanner.classList.toggle('hidden', !isAdminCurrent);
         if (roleEl) {
             roleEl.textContent = typeof getUserRoleName === 'function' ? getUserRoleName(u) : (u.role || 'Артист');
         }
+
+        if (upgradeBtn) {
+            if (isLabelCurrent) {
+                upgradeBtn.textContent = 'Ваша текущая роль';
+                upgradeBtn.disabled = true;
+            } else {
+                upgradeBtn.textContent = 'Перейти на роль «Лейбл»';
+                upgradeBtn.disabled = false;
+            }
+        }
+
         const intro = document.getElementById('cabinetRoleIntroPanel');
         const form = document.getElementById('cabinetRoleFormPanel');
         if (intro && form && !window.__aetherRoleFormOpen) {
