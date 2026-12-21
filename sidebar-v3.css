@@ -260,3 +260,59 @@
   }
   .sidebar.collapsed .profile-card{position:relative;}
 }
+
+/* ===== Smooth desktop sidebar collapse/expand animation ===== */
+@media (min-width:769px){
+  .sidebar{
+    transition:width .42s cubic-bezier(.22,1,.36,1),padding .42s cubic-bezier(.22,1,.36,1),box-shadow .35s ease!important;
+    will-change:width;
+  }
+  .sidebar.sidebar-transitioning{
+    overflow-x:hidden!important;
+    overflow-y:hidden!important;
+  }
+  .sidebar .sidebar-collapse-btn svg{
+    transition:transform .42s cubic-bezier(.22,1,.36,1)!important;
+  }
+  .sidebar .menu-btn,
+  .sidebar .nav-parent{
+    transition:width .38s cubic-bezier(.22,1,.36,1),padding .38s cubic-bezier(.22,1,.36,1),margin .38s cubic-bezier(.22,1,.36,1),background .18s ease,color .18s ease,border-color .18s ease!important;
+  }
+  .sidebar .mil{
+    transition:gap .34s cubic-bezier(.22,1,.36,1)!important;
+  }
+  .sidebar .mil > span:not(.ico){
+    display:inline-block;
+    max-width:170px;
+    opacity:1;
+    transform:translateX(0);
+    transition:opacity .20s ease,max-width .38s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1);
+  }
+  .sidebar.collapsed .mil > span:not(.ico){
+    display:inline-block!important;
+    max-width:0!important;
+    opacity:0!important;
+    overflow:hidden!important;
+    transform:translateX(-8px)!important;
+    pointer-events:none!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .sidebar .sidebar-new-badge{
+    transition:opacity .18s ease,transform .18s ease!important;
+  }
+  .sidebar.collapsed .sidebar-new-badge{
+    display:inline-flex!important;
+    opacity:0!important;
+    transform:scale(.75)!important;
+    pointer-events:none!important;
+  }
+  .sidebar .profile-card{
+    transition:width .38s cubic-bezier(.22,1,.36,1),padding .38s cubic-bezier(.22,1,.36,1),margin .38s cubic-bezier(.22,1,.36,1)!important;
+  }
+  .sidebar.collapsed.sidebar-transitioning .menu-btn[data-sidebar-label]::after,
+  .sidebar.collapsed.sidebar-transitioning .profile-card[data-sidebar-label]::after{
+    opacity:0!important;
+    visibility:hidden!important;
+  }
+}
