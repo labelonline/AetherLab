@@ -882,12 +882,12 @@
         const owner = existingRelease && typeof getReleaseOwnerAccount === 'function' ? getReleaseOwnerAccount(existingRelease) : null;
         const showLabel = !!(
             (u && u.role === 'Label') ||
-            (u && u.role === 'Administrator' && existingRelease && (existingRelease.label || (owner && owner.role === 'Label')))
+            isAdminRole(u)
         );
         group.classList.toggle('hidden', !showLabel);
         if (existingRelease) {
             input.value = existingRelease.label || (owner && owner.labelName) || '';
-        } else if (u && u.role === 'Label') {
+        } else if (u && (u.role === 'Label' || isAdminRole(u))) {
             input.value = u.labelName || '';
         } else {
             input.value = '';
