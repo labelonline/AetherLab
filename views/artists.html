@@ -1,4 +1,584 @@
 <div class="view-section hidden" id="sec-artists">
+<style id="aetherArtistsViewStyles">
+/* AetherLab Artists v2 — Desktop Single-Row Table + Cabinet Dropdown Picker + Modals */
+#sec-artists .artists-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 20px !important;
+}
+
+#sec-artists .artists-search {
+    flex: 1 1 240px !important;
+    min-width: 220px !important;
+    max-width: 380px !important;
+}
+
+#sec-artists .artists-table-shell {
+    width: 100% !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(255, 255, 255, .08) !important;
+    background: linear-gradient(180deg, rgba(19, 24, 35, .94) 0%, rgba(13, 17, 26, .97) 100%) !important;
+    overflow: hidden !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .34) !important;
+    box-sizing: border-box !important;
+}
+
+#sec-artists .artist-list-head {
+    display: grid !important;
+    grid-template-columns: minmax(200px, 1.4fr) minmax(175px, 1.15fr) minmax(160px, 1.1fr) minmax(160px, 1fr) 88px !important;
+    gap: 16px !important;
+    align-items: center !important;
+    padding: 13px 22px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: .08em !important;
+    text-transform: uppercase !important;
+    color: #7d89a3 !important;
+    background: rgba(255, 255, 255, .02) !important;
+    box-sizing: border-box !important;
+}
+
+#sec-artists .artist-list-body {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+#sec-artists .artist-list-row {
+    display: grid !important;
+    grid-template-columns: minmax(200px, 1.4fr) minmax(175px, 1.15fr) minmax(160px, 1.1fr) minmax(160px, 1fr) 88px !important;
+    gap: 16px !important;
+    align-items: center !important;
+    padding: 14px 22px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .065) !important;
+    transition: background .18s ease !important;
+    box-sizing: border-box !important;
+}
+
+#sec-artists .artist-list-row:last-child {
+    border-bottom: 0 !important;
+}
+
+#sec-artists .artist-list-row:hover {
+    background: rgba(255, 255, 255, .028) !important;
+}
+
+#sec-artists .artist-col {
+    min-width: 0 !important;
+}
+
+#sec-artists .artist-col-name {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+}
+
+#sec-artists .artist-row-avatar {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    background: #1f2636 !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+#sec-artists .artist-row-avatar img,
+#sec-artists .artist-row-avatar svg.artist-vinyl-placeholder {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    object-fit: cover !important;
+    display: block !important;
+}
+
+#sec-artists .artist-row-name-text {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #f4f7ff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+#sec-artists .artist-col-inline {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+}
+
+#sec-artists .artist-cell-snippet {
+    font-size: 13.5px !important;
+    color: #cbd5e1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+}
+
+#sec-artists .artist-cell-empty {
+    font-size: 13.5px !important;
+    color: #64748b !important;
+}
+
+#sec-artists .artist-more-btn {
+    padding: 3px 10px !important;
+    min-height: 25px !important;
+    height: 25px !important;
+    line-height: 1 !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(56, 189, 248, .38) !important;
+    background: rgba(56, 189, 248, .12) !important;
+    color: #7dd3fc !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    transition: .16s ease !important;
+}
+
+#sec-artists .artist-more-btn:hover {
+    background: rgba(56, 189, 248, .26) !important;
+    border-color: rgba(125, 211, 252, .72) !important;
+    color: #fff !important;
+}
+
+#sec-artists .artist-social-icons {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-wrap: wrap !important;
+}
+
+#sec-artists .artist-social-icon-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(255, 255, 255, .10) !important;
+    background: rgba(255, 255, 255, .045) !important;
+    color: var(--brand-color, #93c5fd) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+    transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease !important;
+}
+
+#sec-artists .artist-social-icon-btn:hover {
+    transform: translateY(-1px) !important;
+    background: rgba(255, 255, 255, .10) !important;
+    border-color: var(--brand-color, #38bdf8) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .28) !important;
+}
+
+#sec-artists .artist-social-icon-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    min-height: 17px !important;
+    max-width: 17px !important;
+    max-height: 17px !important;
+    display: block !important;
+}
+
+#sec-artists .artist-col-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+}
+
+#sec-artists .artist-row-action-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: #94a3b8 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: .16s ease !important;
+}
+
+#sec-artists .artist-row-action-btn:hover {
+    background: rgba(68, 110, 240, .18) !important;
+    border-color: rgba(93, 131, 255, .40) !important;
+    color: #fff !important;
+}
+
+#sec-artists .artist-row-action-btn.danger:hover {
+    background: rgba(239, 68, 68, .18) !important;
+    border-color: rgba(248, 113, 113, .45) !important;
+    color: #fca5a5 !important;
+}
+
+#sec-artists .artist-row-action-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    min-height: 17px !important;
+    display: block !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.9 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+}
+
+/* ===== Main Admin Cabinet Picker Modal (Dropdown "Выбрать кабинет") ===== */
+#artistCabinetPickerModal .artist-cabinet-picker-dialog {
+    max-width: 540px !important;
+    width: 100% !important;
+    overflow: visible !important;
+    max-height: none !important;
+}
+
+#artistCabinetPickerModal .artist-cab-dropdown-wrap {
+    position: relative !important;
+    width: 100% !important;
+    margin-bottom: 18px !important;
+}
+
+#artistCabinetPickerModal .artist-cab-trigger-btn {
+    width: 100% !important;
+    min-height: 52px !important;
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    background: rgba(255, 255, 255, .045) !important;
+    color: #f4f7ff !important;
+    font-size: 14.5px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    box-shadow: none !important;
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease !important;
+}
+
+#artistCabinetPickerModal .artist-cab-trigger-btn:hover,
+#artistCabinetPickerModal .artist-cab-trigger-btn.is-open {
+    border-color: rgba(93, 131, 255, .62) !important;
+    background: rgba(68, 110, 240, .12) !important;
+    box-shadow: 0 0 0 3px rgba(68, 110, 240, .16) !important;
+}
+
+#artistCabinetPickerModal .artist-cab-trigger-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+#artistCabinetPickerModal .artist-cab-trigger-text {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+#artistCabinetPickerModal .artist-cab-trigger-chevron {
+    flex-shrink: 0 !important;
+    color: #94a3b8 !important;
+    transition: transform .2s ease !important;
+    display: inline-flex !important;
+}
+
+#artistCabinetPickerModal .artist-cab-trigger-btn.is-open .artist-cab-trigger-chevron {
+    transform: rotate(180deg) !important;
+    color: #93c5fd !important;
+}
+
+#artistCabinetPickerModal .artist-cab-dropdown-panel {
+    margin-top: 8px !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(93, 131, 255, .30) !important;
+    background: linear-gradient(180deg, #131926 0%, #0d111b 100%) !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, .55) !important;
+    padding: 10px !important;
+    box-sizing: border-box !important;
+}
+
+#artistCabinetPickerModal .artist-cab-dropdown-panel.hidden {
+    display: none !important;
+}
+
+#artistCabinetPickerModal .artist-cab-search-box {
+    margin-bottom: 10px !important;
+}
+
+#artistCabinetPickerModal .artist-cab-search-box input {
+    min-height: 40px !important;
+    padding: 9px 13px !important;
+    font-size: 13.5px !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .04) !important;
+    border: 1px solid rgba(255, 255, 255, .10) !important;
+    color: #fff !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-picker-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    max-height: 290px !important;
+    overflow-y: auto !important;
+    padding-right: 4px !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-option {
+    width: 100% !important;
+    padding: 10px 12px !important;
+    min-height: 0 !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(255, 255, 255, .07) !important;
+    background: rgba(255, 255, 255, .03) !important;
+    color: #f1f5ff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: background .16s ease, border-color .16s ease !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-option:hover {
+    background: rgba(68, 110, 240, .18) !important;
+    border-color: rgba(93, 131, 255, .48) !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-option.is-selected {
+    background: rgba(68, 110, 240, .24) !important;
+    border-color: rgba(125, 211, 252, .65) !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-option-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    background: rgba(68, 110, 240, .28) !important;
+    border: 1px solid rgba(255, 255, 255, .14) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    color: #dbeafe !important;
+    flex-shrink: 0 !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-meta {
+    min-width: 0 !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-login {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #fff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-email {
+    font-size: 11.5px !important;
+    color: #94a3b8 !important;
+    margin-top: 2px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-role-pill {
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #93c5fd !important;
+    background: rgba(68, 110, 240, .18) !important;
+    border: 1px solid rgba(93, 131, 255, .36) !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+#artistCabinetPickerModal .artist-cab-footer {
+    display: flex !important;
+    gap: 10px !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+    margin-top: 6px !important;
+}
+
+#artistCabinetPickerModal #artistCabContinueBtn:disabled {
+    opacity: .45 !important;
+    cursor: not-allowed !important;
+}
+
+/* Detail popup ("Далее") */
+#artistDetailModal .artist-detail-kicker {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: .08em !important;
+    text-transform: uppercase !important;
+    color: #7dd3fc !important;
+}
+
+#artistDetailModal .artist-detail-desc-box,
+#artistDetailModal .artist-detail-email-box {
+    padding: 15px 16px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, .09) !important;
+    background: rgba(255, 255, 255, .035) !important;
+    color: #e2e8f0 !important;
+    font-size: 14.5px !important;
+    line-height: 1.65 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+}
+
+#artistDetailModal .artist-detail-email-box {
+    font-weight: 700 !important;
+    font-size: 15.5px !important;
+    text-align: center !important;
+}
+
+#artistDetailModal .artist-detail-actions {
+    display: flex !important;
+    gap: 10px !important;
+    margin-top: 16px !important;
+    flex-wrap: wrap !important;
+}
+
+#artistDetailModal .artist-detail-actions button,
+#artistDetailModal .artist-detail-actions a {
+    flex: 1 1 140px !important;
+}
+
+#artistEditModal .artist-target-cabinet-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #bae6fd !important;
+    background: rgba(56, 189, 248, .12) !important;
+    border: 1px solid rgba(56, 189, 248, .35) !important;
+    margin-bottom: 16px !important;
+}
+
+#artistEditModal .artist-target-cabinet-badge.hidden {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    #sec-artists .artist-list-head {
+        display: none !important;
+    }
+    #sec-artists .artist-list-row {
+        grid-template-columns: 1fr auto !important;
+        gap: 10px 12px !important;
+        padding: 15px 14px !important;
+    }
+    #sec-artists .artist-col-name {
+        grid-column: 1 / 2 !important;
+        grid-row: 1 !important;
+    }
+    #sec-artists .artist-col-actions {
+        grid-column: 2 / 3 !important;
+        grid-row: 1 !important;
+    }
+    #sec-artists .artist-col-desc,
+    #sec-artists .artist-col-socials,
+    #sec-artists .artist-col-email {
+        grid-column: 1 / -1 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        flex-wrap: wrap !important;
+        padding-top: 8px !important;
+        border-top: 1px solid rgba(255, 255, 255, .05) !important;
+    }
+    #sec-artists .artist-col-desc::before,
+    #sec-artists .artist-col-socials::before,
+    #sec-artists .artist-col-email::before {
+        content: attr(data-col-label) !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: .06em !important;
+        color: #7d89a3 !important;
+        flex-shrink: 0 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    #artistCabinetPickerModal .artist-cabinet-option {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+    #artistCabinetPickerModal .artist-cab-footer {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
 <div class="aether-new-badge-row">
 <span class="aether-new-badge">NEW</span>
 <span class="text-sm" id="artistsSectionSubtitle">Профили артистов вашего кабинета</span>
@@ -9,16 +589,32 @@
 </div>
 <div class="artists-table-shell" id="artistsGrid"></div>
 
-<!-- Main Administrator: Choose cabinet before adding an artist -->
+<!-- Main Administrator: Choose cabinet via "Выбрать кабинет" dropdown button -->
 <div class="overlay hidden" id="artistCabinetPickerModal" onclick="if(event.target.id==='artistCabinetPickerModal') closeArtistCabinetPickerModal()" style="z-index:10005;padding:24px;overflow-y:auto;align-items:flex-start;">
 <button aria-label="Закрыть" class="kite-modal-close" onclick="closeArtistCabinetPickerModal()" type="button">×</button>
-<div class="dialog artist-cabinet-picker-dialog" style="max-width:560px;width:100%;margin:auto;position:relative;text-align:left;">
+<div class="dialog artist-cabinet-picker-dialog" style="max-width:540px;width:100%;margin:auto;position:relative;text-align:left;">
 <h3 style="margin:0 0 8px;font-size:21px;font-weight:800;">В какой кабинет хотите добавить ещё одного артиста?</h3>
-<p class="text-sm" style="margin:0 0 16px;line-height:1.5;">Выберите кабинет, в который будет добавлен новый артист. Если выбрать кабинет с ролью «Артист», он сможет публиковать релизы на всех добавленных артистов.</p>
-<div class="form-group" style="margin-bottom:14px;">
+<p class="text-sm" style="margin:0 0 18px;line-height:1.55;">Выберите кабинет, в который будет добавлен новый артист. Если выбрать кабинет с ролью «Артист», он сможет публиковать релизы на всех добавленных артистов.</p>
+
+<div class="artist-cab-dropdown-wrap" id="artistCabDropdownWrap">
+<button aria-expanded="false" class="artist-cab-trigger-btn" id="artistCabTriggerBtn" onclick="toggleArtistCabinetDropdown(event)" type="button">
+<span class="artist-cab-trigger-left" id="artistCabTriggerLabel">
+<span class="artist-cab-trigger-text">Выбрать кабинет</span>
+</span>
+<span class="artist-cab-trigger-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+</button>
+<div class="artist-cab-dropdown-panel hidden" id="artistCabDropdownPanel">
+<div class="artist-cab-search-box">
 <input id="artistCabinetSearchInput" oninput="renderArtistCabinetPickerList()" placeholder="Поиск кабинета по логину или почте..." type="text"/>
 </div>
 <div class="artist-cabinet-picker-list" id="artistCabinetPickerList"></div>
+</div>
+</div>
+
+<div class="artist-cab-footer">
+<button class="btn-outline" onclick="closeArtistCabinetPickerModal()" type="button">Отмена</button>
+<button class="btn-primary" disabled="" id="artistCabContinueBtn" onclick="confirmSelectedCabinetForArtist()" type="button">Продолжить</button>
+</div>
 </div>
 </div>
 

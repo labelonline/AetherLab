@@ -133,7 +133,7 @@
             btn.id = 'aetherCopyPrettyUrlBtn';
             btn.className = 'aether-copy-url-btn';
             btn.title = 'Скопировать ссылку в виде https://аетхерлаб.online/...';
-            btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1"></path><path d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1"></path></svg><span>Скопировать ссылку</span>';
+            btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1"></path><path d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1"></path></svg><span>Скопировать ссылку</span>';
             btn.onclick = function () { copyPrettyAetherLabUrl(btn); };
             wrap.appendChild(btn);
         }
@@ -540,98 +540,98 @@
         if (host.includes('spotify.com') || host.includes('spoti.fi')) {
             return {
                 id: 'spotify', name: 'Spotify', color: '#1DB954',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.56-1.15a.75.75 0 0 1-.33-1.46c4.58-1.05 8.5-.6 11.67 1.33a.75.75 0 0 1 .25 1.03zm1.22-2.72a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6a.94.94 0 0 1 .31 1.29zm.11-2.83C14.04 8.57 7.66 8.36 3.96 9.48a1.12 1.12 0 1 1-.65-2.15c4.25-1.29 11.3-1.04 15.75 1.6a1.12 1.12 0 0 1-1.15 1.94z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.56-1.15a.75.75 0 0 1-.33-1.46c4.58-1.05 8.5-.6 11.67 1.33a.75.75 0 0 1 .25 1.03zm1.22-2.72a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6a.94.94 0 0 1 .31 1.29zm.11-2.83C14.04 8.57 7.66 8.36 3.96 9.48a1.12 1.12 0 1 1-.65-2.15c4.25-1.29 11.3-1.04 15.75 1.6a1.12 1.12 0 0 1-1.15 1.94z"/></svg>'
             };
         }
         if (host.includes('music.apple.com') || host.includes('itunes.apple.com') || host.includes('apple.co')) {
             return {
                 id: 'apple', name: 'Apple Music', color: '#FA243C',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.5 3.2v11.15a3.35 3.35 0 1 1-1.8-2.97V7.45l-7.9 1.68v7.67a3.35 3.35 0 1 1-1.8-2.97V6.6c0-.72.5-1.34 1.2-1.49l8.5-1.82c.93-.2 1.8.51 1.8 1.46z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.5 3.2v11.15a3.35 3.35 0 1 1-1.8-2.97V7.45l-7.9 1.68v7.67a3.35 3.35 0 1 1-1.8-2.97V6.6c0-.72.5-1.34 1.2-1.49l8.5-1.82c.93-.2 1.8.51 1.8 1.46z"/></svg>'
             };
         }
         if (host.includes('music.yandex') || host.includes('yandex.')) {
             return {
                 id: 'yandex', name: 'Яндекс Музыка', color: '#FFCC00',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.1 15h-1.85v-4.25h-1.02L9.9 17H7.82l2.58-4.63A3.57 3.57 0 0 1 8.4 9.1c0-2.1 1.47-3.45 3.87-3.45h2.83V17zm-1.85-9.8h-.98c-1.22 0-1.95.73-1.95 1.93 0 1.23.7 1.95 1.95 1.95h.98V7.2z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.1 15h-1.85v-4.25h-1.02L9.9 17H7.82l2.58-4.63A3.57 3.57 0 0 1 8.4 9.1c0-2.1 1.47-3.45 3.87-3.45h2.83V17zm-1.85-9.8h-.98c-1.22 0-1.95.73-1.95 1.93 0 1.23.7 1.95 1.95 1.95h.98V7.2z"/></svg>'
             };
         }
         if (host.includes('vk.com') || host.includes('vk.ru') || host.includes('vk.me')) {
             return {
                 id: 'vk', name: 'VK', color: '#0077FF',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.78 17.5c-5.47 0-8.59-3.75-8.72-10h2.74c.09 4.59 2.11 6.53 3.71 6.93V7.5h2.58v3.96c1.58-.17 3.24-1.98 3.8-3.96h2.58a7.83 7.83 0 0 1-3.57 4.98 8.08 8.08 0 0 1 4.18 5.02h-2.84c-.6-1.87-2.1-3.32-4.1-3.52v3.52h-.36z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.78 17.5c-5.47 0-8.59-3.75-8.72-10h2.74c.09 4.59 2.11 6.53 3.71 6.93V7.5h2.58v3.96c1.58-.17 3.24-1.98 3.8-3.96h2.58a7.83 7.83 0 0 1-3.57 4.98 8.08 8.08 0 0 1 4.18 5.02h-2.84c-.6-1.87-2.1-3.32-4.1-3.52v3.52h-.36z"/></svg>'
             };
         }
         if (host.includes('t.me') || host.includes('telegram.') || (!host && fallbackKey === 'telegram')) {
             return {
                 id: 'telegram', name: 'Telegram', color: '#29B6F6',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.3 2.9 11.4c-1.26.5-1.25 1.21-.23 1.53l4.75 1.48 11-6.94c.52-.32 1-.15.6.2l-8.9 8.04-.35 4.94c.5 0 .72-.23 1-.5l2.4-2.33 4.98 3.68c.92.5 1.58.24 1.8-.85l3.27-15.4c.33-1.34-.5-1.95-1.82-1.45z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.3 2.9 11.4c-1.26.5-1.25 1.21-.23 1.53l4.75 1.48 11-6.94c.52-.32 1-.15.6.2l-8.9 8.04-.35 4.94c.5 0 .72-.23 1-.5l2.4-2.33 4.98 3.68c.92.5 1.58.24 1.8-.85l3.27-15.4c.33-1.34-.5-1.95-1.82-1.45z"/></svg>'
             };
         }
         if (host.includes('tiktok.com') || (!host && fallbackKey === 'tiktok')) {
             return {
                 id: 'tiktok', name: 'TikTok', color: '#25F4EE',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .54.04.79.12V9.77a5.7 5.7 0 1 0 4.89 5.63V9.09a7.35 7.35 0 0 0 4.3 1.38V7.4a4.28 4.28 0 0 1-3.24-1.58z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .54.04.79.12V9.77a5.7 5.7 0 1 0 4.89 5.63V9.09a7.35 7.35 0 0 0 4.3 1.38V7.4a4.28 4.28 0 0 1-3.24-1.58z"/></svg>'
             };
         }
         if (host.includes('youtube.com') || host.includes('youtu.be') || (!host && fallbackKey === 'youtube')) {
             return {
                 id: 'youtube', name: 'YouTube', color: '#FF3B30',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 4.9 12 4.9 12 4.9h0s-4.2 0-7 .2c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.2 6.8.2s4.2 0 7-.2c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8zM9.9 14.8V9.2l5.4 2.8-5.4 2.8z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 4.9 12 4.9 12 4.9h0s-4.2 0-7 .2c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.2 6.8.2s4.2 0 7-.2c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8zM9.9 14.8V9.2l5.4 2.8-5.4 2.8z"/></svg>'
             };
         }
         if (host.includes('instagram.com') || host.includes('instagr.am') || (!host && fallbackKey === 'instagram')) {
             return {
                 id: 'instagram', name: 'Instagram', color: '#E1306C',
-                svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>'
             };
         }
         if (host.includes('genius.com') || (!host && fallbackKey === 'genius')) {
             return {
                 id: 'genius', name: 'Genius', color: '#FFFF64',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.2 4C7.5 4 4 7.45 4 12s3.5 8 8.2 8c4.4 0 7.6-2.95 7.8-7.45V11h-7.8v2.6h4.6c-.45 2.05-2.1 3.5-4.6 3.5-3.05 0-5.2-2.2-5.2-5.1s2.15-5.1 5.2-5.1c1.55 0 2.9.6 3.85 1.55l2.15-2.1C16.7 4.9 14.65 4 12.2 4z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.2 4C7.5 4 4 7.45 4 12s3.5 8 8.2 8c4.4 0 7.6-2.95 7.8-7.45V11h-7.8v2.6h4.6c-.45 2.05-2.1 3.5-4.6 3.5-3.05 0-5.2-2.2-5.2-5.1s2.15-5.1 5.2-5.1c1.55 0 2.9.6 3.85 1.55l2.15-2.1C16.7 4.9 14.65 4 12.2 4z"/></svg>'
             };
         }
         if (host.includes('soundcloud.com')) {
             return {
                 id: 'soundcloud', name: 'SoundCloud', color: '#FF5500',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 10.5c-.4 0-.8.08-1.15.22A4.5 4.5 0 0 0 12 7c-.35 0-.7.04-1.02.12v9.88h6.52a3.25 3.25 0 1 0 0-6.5zM9.2 8.2a.65.65 0 0 0-.65.65v7.5a.65.65 0 1 0 1.3 0v-7.5a.65.65 0 0 0-.65-.65zm-2.3 1.9a.65.65 0 0 0-.65.65v5.6a.65.65 0 1 0 1.3 0v-5.6a.65.65 0 0 0-.65-.65zm-2.3 1.7a.65.65 0 0 0-.65.65v3.9a.65.65 0 1 0 1.3 0v-3.9a.65.65 0 0 0-.65-.65z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 10.5c-.4 0-.8.08-1.15.22A4.5 4.5 0 0 0 12 7c-.35 0-.7.04-1.02.12v9.88h6.52a3.25 3.25 0 1 0 0-6.5zM9.2 8.2a.65.65 0 0 0-.65.65v7.5a.65.65 0 1 0 1.3 0v-7.5a.65.65 0 0 0-.65-.65zm-2.3 1.9a.65.65 0 0 0-.65.65v5.6a.65.65 0 1 0 1.3 0v-5.6a.65.65 0 0 0-.65-.65zm-2.3 1.7a.65.65 0 0 0-.65.65v3.9a.65.65 0 1 0 1.3 0v-3.9a.65.65 0 0 0-.65-.65z"/></svg>'
             };
         }
         if (host.includes('x.com') || host.includes('twitter.com')) {
             return {
                 id: 'x', name: 'X', color: '#E2E8F0',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 3H21l-6.56 7.5L22 21h-6.06l-4.74-6.2L5.77 21H3l7.02-8.02L2.5 3h6.21l4.29 5.67L18.24 3zm-1.06 16.2h1.68L7.64 4.7H5.84l11.34 14.5z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 3H21l-6.56 7.5L22 21h-6.06l-4.74-6.2L5.77 21H3l7.02-8.02L2.5 3h6.21l4.29 5.67L18.24 3zm-1.06 16.2h1.68L7.64 4.7H5.84l11.34 14.5z"/></svg>'
             };
         }
         if (host.includes('discord.gg') || host.includes('discord.com')) {
             return {
                 id: 'discord', name: 'Discord', color: '#5865F2',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.54 5.3A16.5 16.5 0 0 0 15.4 4a11.3 11.3 0 0 0-.52 1.07 15.3 15.3 0 0 0-5.76 0A11.3 11.3 0 0 0 8.6 4a16.5 16.5 0 0 0-4.14 1.3C1.83 9.25 1.12 13.1 1.48 16.9a16.7 16.7 0 0 0 5.08 2.58c.41-.56.78-1.15 1.1-1.78-.6-.23-1.18-.5-1.72-.83.14-.1.28-.21.42-.32 3.32 1.55 6.94 1.55 10.22 0 .14.11.28.22.42.32-.54.33-1.12.6-1.72.83.32.63.69 1.22 1.1 1.78a16.6 16.6 0 0 0 5.08-2.58c.42-4.4-.72-8.22-3.02-11.6zM8.68 14.56c-.99 0-1.8-.91-1.8-2.03s.8-2.03 1.8-2.03 1.82.91 1.8 2.03c0 1.12-.8 2.03-1.8 2.03zm6.64 0c-.99 0-1.8-.91-1.8-2.03s.8-2.03 1.8-2.03 1.82.91 1.8 2.03c0 1.12-.8 2.03-1.8 2.03z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M19.54 5.3A16.5 16.5 0 0 0 15.4 4a11.3 11.3 0 0 0-.52 1.07 15.3 15.3 0 0 0-5.76 0A11.3 11.3 0 0 0 8.6 4a16.5 16.5 0 0 0-4.14 1.3C1.83 9.25 1.12 13.1 1.48 16.9a16.7 16.7 0 0 0 5.08 2.58c.41-.56.78-1.15 1.1-1.78-.6-.23-1.18-.5-1.72-.83.14-.1.28-.21.42-.32 3.32 1.55 6.94 1.55 10.22 0 .14.11.28.22.42.32-.54.33-1.12.6-1.72.83.32.63.69 1.22 1.1 1.78a16.6 16.6 0 0 0 5.08-2.58c.42-4.4-.72-8.22-3.02-11.6zM8.68 14.56c-.99 0-1.8-.91-1.8-2.03s.8-2.03 1.8-2.03 1.82.91 1.8 2.03c0 1.12-.8 2.03-1.8 2.03zm6.64 0c-.99 0-1.8-.91-1.8-2.03s.8-2.03 1.8-2.03 1.82.91 1.8 2.03c0 1.12-.8 2.03-1.8 2.03z"/></svg>'
             };
         }
         if (host.includes('twitch.tv')) {
             return {
                 id: 'twitch', name: 'Twitch', color: '#9146FF',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 3L3 6.2v13.6h4.2V22l2.6-2.2h3.8L21 12.6V3H4.2zm14.8 8.8l-3 3h-4.6l-2.6 2.2v-2.2H5.6V4.8h13.4v7zM15 7.4h-1.8v4.2H15V7.4zm-4.4 0H8.8v4.2h1.8V7.4z"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 3L3 6.2v13.6h4.2V22l2.6-2.2h3.8L21 12.6V3H4.2zm14.8 8.8l-3 3h-4.6l-2.6 2.2v-2.2H5.6V4.8h13.4v7zM15 7.4h-1.8v4.2H15V7.4zm-4.4 0H8.8v4.2h1.8V7.4z"/></svg>'
             };
         }
         if (host.includes('deezer.com')) {
             return {
                 id: 'deezer', name: 'Deezer', color: '#A238FF',
-                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.5" height="3" rx=".7"/><rect x="8" y="12" width="3.5" height="6" rx=".7"/><rect x="13" y="9" width="3.5" height="9" rx=".7"/><rect x="18" y="6" width="3.5" height="12" rx=".7"/></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.5" height="3" rx=".7"/><rect x="8" y="12" width="3.5" height="6" rx=".7"/><rect x="13" y="9" width="3.5" height="9" rx=".7"/><rect x="18" y="6" width="3.5" height="12" rx=".7"/></svg>'
             };
         }
         if (host.includes('band.link') || host.includes('bandlink')) {
             return {
                 id: 'bandlink', name: 'BandLink', color: '#FF3366',
-                svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>'
+                svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>'
             };
         }
 
         // Default Website globe icon
         return {
             id: 'website', name: host || 'Website', color: '#38BDF8',
-            svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3.6" y1="9" x2="20.4" y2="9"></line><line x1="3.6" y1="15" x2="20.4" y2="15"></line><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>'
+            svg: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3.6" y1="9" x2="20.4" y2="9"></line><line x1="3.6" y1="15" x2="20.4" y2="15"></line><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>'
         };
     }
 
@@ -703,9 +703,9 @@
             return;
         }
 
-        const vinylPlaceholderSvg = '<svg class="artist-vinyl-placeholder" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e5e7eb"/><circle cx="20" cy="20" r="14" fill="#d1d5db"/><circle cx="20" cy="20" r="3.4" fill="#9ca3af"/></svg>';
-        const pencilSvg = '<svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>';
-        const trashSvg = '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+        const vinylPlaceholderSvg = '<svg class="artist-vinyl-placeholder" width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e5e7eb"/><circle cx="20" cy="20" r="14" fill="#d1d5db"/><circle cx="20" cy="20" r="3.4" fill="#9ca3af"/></svg>';
+        const pencilSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>';
+        const trashSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
 
         const rowsHtml = list.map(a => {
             const safeKey = escapeAttr(a.key);
@@ -832,18 +832,53 @@
         if (modal) modal.classList.add('hidden');
     }
 
-    // Main Administrator cabinet picker before adding an artist
+    // Main Administrator cabinet picker ("Выбрать кабинет" dropdown)
+    let selectedCabinetIdForArtist = '';
+
+    function resetArtistCabinetTriggerLabel() {
+        const label = document.getElementById('artistCabTriggerLabel');
+        const contBtn = document.getElementById('artistCabContinueBtn');
+        if (label) label.innerHTML = '<span class="artist-cab-trigger-text">Выбрать кабинет</span>';
+        if (contBtn) contBtn.disabled = true;
+    }
+
+    function setArtistCabinetDropdownOpen(open) {
+        const panel = document.getElementById('artistCabDropdownPanel');
+        const btn = document.getElementById('artistCabTriggerBtn');
+        if (panel) panel.classList.toggle('hidden', !open);
+        if (btn) {
+            btn.classList.toggle('is-open', !!open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        if (open) {
+            renderArtistCabinetPickerList();
+            const search = document.getElementById('artistCabinetSearchInput');
+            if (search) setTimeout(() => { try { search.focus(); } catch (e) {} }, 30);
+        }
+    }
+
+    function toggleArtistCabinetDropdown(ev) {
+        if (ev) ev.stopPropagation();
+        const panel = document.getElementById('artistCabDropdownPanel');
+        const isClosed = !panel || panel.classList.contains('hidden');
+        setArtistCabinetDropdownOpen(isClosed);
+    }
+
     function openArtistCabinetPickerModal() {
         const modal = document.getElementById('artistCabinetPickerModal');
         if (!modal) return openArtistEditModal(null);
         ensureModalOnBody(modal);
+        selectedCabinetIdForArtist = '';
+        resetArtistCabinetTriggerLabel();
         const search = document.getElementById('artistCabinetSearchInput');
         if (search) search.value = '';
+        setArtistCabinetDropdownOpen(false);
         renderArtistCabinetPickerList();
         modal.classList.remove('hidden');
     }
 
     function closeArtistCabinetPickerModal() {
+        setArtistCabinetDropdownOpen(false);
         const modal = document.getElementById('artistCabinetPickerModal');
         if (modal) modal.classList.add('hidden');
     }
@@ -857,7 +892,7 @@
             .filter(x => !q || `${x.login || ''} ${x.email || ''} ${typeof getUserRoleName === 'function' ? getUserRoleName(x) : (x.role || '')}`.toLowerCase().includes(q));
 
         if (!users.length) {
-            box.innerHTML = '<div class="empty-panel" style="padding:18px;box-shadow:none;">Кабинеты не найдены.</div>';
+            box.innerHTML = '<div class="empty-panel" style="padding:16px;box-shadow:none;">Кабинеты не найдены.</div>';
             return;
         }
 
@@ -869,7 +904,8 @@
                 : initial;
             const artistCount = isArtistOnlyRole(cab) ? getAllowedArtistsForArtistUser(cab).length : Object.keys(getUserSavedArtistProfilesMap(cab)).length;
             const countHint = isArtistOnlyRole(cab) ? `Артистов в кабинете: ${artistCount}` : '';
-            return `<button type="button" class="artist-cabinet-option" onclick="selectCabinetForNewArtist('${escapeAttr(cab.id)}')">
+            const isSel = selectedCabinetIdForArtist && String(selectedCabinetIdForArtist) === String(cab.id);
+            return `<button type="button" class="artist-cabinet-option${isSel ? ' is-selected' : ''}" onclick="selectCabinetForNewArtist('${escapeAttr(cab.id)}')">
                 <div class="artist-cabinet-option-left">
                     <div class="artist-cabinet-avatar">${av}</div>
                     <div class="artist-cabinet-meta">
@@ -883,8 +919,26 @@
     }
 
     function selectCabinetForNewArtist(userId) {
+        selectedCabinetIdForArtist = String(userId || '');
+        const users = (typeof appState !== 'undefined' && Array.isArray(appState.users)) ? appState.users : [];
+        const cab = users.find(x => String(x.id) === selectedCabinetIdForArtist);
+        const label = document.getElementById('artistCabTriggerLabel');
+        const contBtn = document.getElementById('artistCabContinueBtn');
+        if (cab && label) {
+            const roleLabel = typeof getUserRoleName === 'function' ? getUserRoleName(cab) : (cab.role || 'Артист');
+            const initial = escapeHTML((cab.login || cab.email || 'U').trim().charAt(0).toUpperCase());
+            const av = cab.avatar ? `<img src="${escapeAttr(cab.avatar)}" alt="">` : initial;
+            label.innerHTML = `<span class="artist-cabinet-avatar" style="width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;font-size:11px!important;">${av}</span><span class="artist-cab-trigger-text">${escapeHTML(cab.login || cab.email || 'Кабинет')} <span style="opacity:.65;font-weight:600;">(${escapeHTML(roleLabel)})</span></span>`;
+        }
+        if (contBtn) contBtn.disabled = !selectedCabinetIdForArtist;
+        setArtistCabinetDropdownOpen(false);
+    }
+
+    function confirmSelectedCabinetForArtist() {
+        if (!selectedCabinetIdForArtist) return;
+        const chosenId = selectedCabinetIdForArtist;
         closeArtistCabinetPickerModal();
-        openArtistEditModal(null, userId);
+        openArtistEditModal(null, chosenId);
     }
 
     function handleAddArtistClick() {
@@ -1390,6 +1444,8 @@
     window.closeArtistCabinetPickerModal = closeArtistCabinetPickerModal;
     window.renderArtistCabinetPickerList = renderArtistCabinetPickerList;
     window.selectCabinetForNewArtist = selectCabinetForNewArtist;
+    window.toggleArtistCabinetDropdown = toggleArtistCabinetDropdown;
+    window.confirmSelectedCabinetForArtist = confirmSelectedCabinetForArtist;
 
     // Keyboard accessibility for consent checkbox
     document.addEventListener('keydown', function (ev) {
