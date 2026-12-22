@@ -64,131 +64,150 @@
         if(!r) return UI.alert('Ошибка', 'Релиз не найден.');
         const coverUrl = r.coverFile || '';
         const tracks = Array.isArray(r.tracks) ? r.tracks : [];
-        const safeTitle = escapeHTML(r.title || 'Без названия');
-        const safeArtist = escapeHTML(typeof window.formatArtistWithFeat === 'function' ? window.formatArtistWithFeat(r.artist, r.feat) : (r.artist || '—'));
-        document.getElementById('admRelCover').src = coverUrl;
-        document.getElementById('admCoverDl').onclick = () => {
-            if(!coverUrl) return UI.alert('Обложка недоступна', 'У релиза нет загруженной обложки.');
-            window.open(coverUrl, '_blank', 'noopener');
-        };
+        const safeId = escapeAttr(r.id);
 
-        const explicit = tracks.some(t => String(t.explicit || '').toLowerCase() === 'да') ? 'Да' : 'Нет';
+        const coverImg = document.getElementById('admRelCover');
+        if(coverImg) {
+            coverImg.src = coverUrl;
+            coverImg.classList.toggle('hidden', !coverUrl);
+        }
+        const dlCoverBtn = document.getElementById('admCoverDl');
+        if(dlCoverBtn) {
+            dlCoverBtn.onclick = () => {
+                if(!coverUrl) return UI.alert('Обложка недоступна', 'У релиза нет загруженной обложки.');
+                window.open(coverUrl, '_blank', 'noopener');
+            };
+        }
+
+        const formatPill = document.getElementById('admRelFormatPill');
+        if(formatPill) formatPill.textContent = r.type || 'Релиз';
+
+        const headBadges = document.getElementById('admRelHeadBadges');
+        if(headBadges) {
+            const ownerChip = currentUser && currentUser.role === 'Administrator' && r.userEmail
+                ? `<span class="rv-head-chip">${escapeHTML(r.userEmail)}</span>`
+                : '';
+            const statusChip = r.status ? `<span class="rv-head-chip is-accent">${escapeHTML(r.status)}</span>` : '';
+            const createdChip = r.date ? `<span class="rv-head-chip">${escapeHTML(r.date)}</span>` : '';
+            headBadges.innerHTML = ownerChip + statusChip + createdChip;
+        }
+
+        const coverAiSlot = document.getElementById('admRelCoverAi');
+        if(coverAiSlot) {
+            coverAiSlot.innerHTML = `
+                <div class="rv-cover-ai-box">
+                    <label class="ai-readonly-check">
+                        <input type="checkbox" ${r.aiCoverUsed ? 'checked' : ''} disabled>
+                        <span>При создании обложки использовался искусственный интеллект</span>
+                    </label>
+                </div>`;
+        }
+
+        const trackCountEl = document.getElementById('admRelTrackCount');
+        if(trackCountEl) trackCountEl.textContent = tracks.length ? `Треков: ${tracks.length}` : '';
+
         const getTrackAudioUrl = (t) => String((t && (t.audioFile || t.audioUrl || t.fileUrl || t.url)) || '').trim();
-        const formatBytes = (bytes) => {
-            const n = Number(bytes || 0);
-            if(!n) return '—';
-            if(n < 1024) return n + ' Б';
-            if(n < 1024 * 1024) return (n / 1024).toFixed(1).replace('.0','') + ' КБ';
-            return (n / 1024 / 1024).toFixed(1).replace('.0','') + ' МБ';
-        };
-        const infoRow = (label, value) => `<div class="release-info-box"><div class="release-meta-label">${escapeHTML(label)}</div><div class="release-meta-value">${escapeHTML(value || '—')}</div></div>`;
-        const trackDetailRow = (label, value) => `<div class="release-track-detail-row"><span>${escapeHTML(label)}</span><b>${escapeHTML(value || '—')}</b></div>`;
-        const ttmlName = (t) => t.ttmlFilename || (t.ttmlFile && t.ttmlFile.name) || (t.ttmlCloudinary && t.ttmlCloudinary.publicId) || '';
-        const ttmlExists = (t) => !!(t.ttmlText || t.ttmlFile || t.ttmlContent || t.ttmlUrl || t.ttmlCloudinary || ttmlName(t));
+        const ttmlName = (t) => t.ttmlName || t.ttmlFilename || (t.ttmlFile && t.ttmlFile.name) || (t.ttmlCloudinary && t.ttmlCloudinary.publicId) || '';
+        const ttmlExists = (t) => !!(t && (t.ttmlText || t.ttmlFile || t.ttmlContent || t.ttmlUrl || t.ttmlCloudinary || ttmlName(t)));
+
+        const fieldBox = (label, value, extraClass) => `
+            <div class="rv-field-group${extraClass ? ' ' + extraClass : ''}">
+                <div class="rv-field-label">${escapeHTML(label)}</div>
+                <div class="rv-field-value">${escapeHTML(value || '—')}</div>
+            </div>`;
+
+        const trackDetailRow = (label, valueHtml, isHtml) => `
+            <div class="rv-track-field">
+                <div class="rv-field-label">${escapeHTML(label)}</div>
+                <div class="rv-field-value">${isHtml ? valueHtml : escapeHTML(valueHtml || '—')}</div>
+            </div>`;
+
+        const ttmlDownloadName = `${(r.artist || 'Artist').trim()} - ${(r.title || 'Release').trim()}.ttml`;
+        const dlIconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
 
         const tracksHtml = tracks.map((t, idx) => {
             const audioUrl = getTrackAudioUrl(t);
             const trackTitle = t.title || r.title || 'Без названия';
             const trackArtist = typeof window.formatArtistWithFeat === 'function' ? window.formatArtistWithFeat(t.artist || r.artist, t.feat) : (t.artist || r.artist || '—');
-            const trackAi = formatAiUsage(t.aiUsage || t.aiUsageOptions || t.aiUsageLabels || '');
+            const hasTtml = ttmlExists(t);
+            const ttmlCellHtml = hasTtml
+                ? `<button type="button" class="rv-ttml-dl-btn" onclick="downloadTrackTTML('${safeId}', ${idx})" title="${escapeAttr(ttmlDownloadName)}">${dlIconSvg}<span>Скачать TTML</span></button>`
+                : '<span>Не добавлен</span>';
+
             return `
-            <div class="release-info-track-card release-info-track-card-full">
-                <div class="release-info-track-num">${idx + 1}</div>
-                <div class="release-info-track-main">
-                    <div class="release-info-track-title">${escapeHTML(trackTitle)}</div>
-                    <div class="release-info-track-sub">${escapeHTML(trackArtist)}</div>
-                    ${trackAi !== 'Нет' ? `<div class="release-info-ai-summary"><strong>Использование ИИ:</strong> ${escapeHTML(trackAi)}</div>` : ''}
-                    <div class="release-track-detail-groups">
-                        <div class="release-track-detail-group">
-                            ${trackDetailRow('Файл', t.filename || '—')}
-                            ${trackDetailRow('Длительность', t.duration || '—')}
-                        </div>
-                        <div class="release-track-detail-group">
-                            ${trackDetailRow('Тип трека', t.type || '—')}
-                            ${trackDetailRow('Версия', t.version || '—')}
-                            ${trackDetailRow('Начало предпрослушивания', t.previewStart ? (t.previewStart + ' сек.') : '—')}
-                            ${trackDetailRow('ISRC', t.isrc || '—')}
-                        </div>
-                        <div class="release-track-detail-group">
-                            ${trackDetailRow('Язык', t.lang || '—')}
-                            ${trackDetailRow('Нецензурная лексика', t.explicit || 'Нет')}
-                        </div>
-                        <div class="release-track-detail-group">
-                            ${trackDetailRow('Автор слов', t.author || '—')}
-                            ${trackDetailRow('Автор музыки', t.comp || '—')}
-                        </div>
-                        <div class="release-track-detail-group">
-                            ${trackDetailRow('Обычный текст', (t.lyrics || '').trim() ? 'Добавлен' : 'Не добавлен')}
-                            ${trackDetailRow('Караоке TTML', ttmlExists(t) ? 'Добавлен' : 'Не добавлен')}
+            <div class="release-info-track-card rv-track-card">
+                <div class="rv-track-head">
+                    <div class="release-info-track-num">${idx + 1}</div>
+                    <div class="rv-track-head-text">
+                        <div class="release-info-track-title">${escapeHTML(trackTitle)}</div>
+                        <div class="release-info-track-sub">${escapeHTML(trackArtist)}</div>
+                    </div>
+                </div>
+                ${audioUrl ? `
+                    <div class="rv-audio-block">
+                        <audio controls preload="metadata" data-title="${escapeAttr(trackArtist)} — ${escapeAttr(trackTitle)}" src="${escapeAttr(audioUrl)}"></audio>
+                        <div class="rv-audio-actions">
+                            <button type="button" class="btn-outline rv-dl-btn" onclick="downloadTrackFile('${safeId}', ${idx})">${dlIconSvg}<span>Скачать аудио</span></button>
                         </div>
                     </div>
-                    ${(t.lyrics || '').trim() ? `<details class="release-info-details"><summary>Показать текст трека</summary><pre>${escapeHTML(t.lyrics)}</pre></details>` : ''}
-                    ${audioUrl ? `
-                        <div style="margin-top:12px;">
-                            <audio controls preload="metadata" data-title="${escapeAttr(trackArtist)} — ${escapeAttr(trackTitle)}" src="${escapeAttr(audioUrl)}"></audio>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                                <button class="btn-outline" style="padding:8px 12px;font-size:12px;" onclick="downloadTrackFile('${escapeAttr(r.id)}', ${idx})">Скачать аудио</button>
-                            </div>
-                        </div>
-                    ` : `<div class="empty-panel" style="padding:14px;box-shadow:none;margin-top:12px;">Аудиофайл для этого трека не найден.</div>`}
+                ` : `<div class="empty-panel" style="padding:14px;box-shadow:none;margin:10px 0;">Аудиофайл для этого трека не найден.</div>`}
+                <div class="rv-track-grid rv-track-grid-3">
+                    ${trackDetailRow('Файл', t.filename || '—')}
+                    ${trackDetailRow('Длительность', t.duration || '—')}
+                    ${trackDetailRow('ISRC', t.isrc || '—')}
                 </div>
+                <div class="rv-track-grid rv-track-grid-3">
+                    ${trackDetailRow('Версия', t.version || '—')}
+                    ${trackDetailRow('Тип трека', t.type || '—')}
+                    ${trackDetailRow('Язык', t.lang || '—')}
+                </div>
+                <div class="rv-track-grid rv-track-grid-2">
+                    ${trackDetailRow('Автор слов', t.author || '—')}
+                    ${trackDetailRow('Композитор', t.comp || '—')}
+                </div>
+                <div class="rv-track-grid rv-track-grid-2">
+                    ${trackDetailRow('Нецензурная лексика', t.explicit || 'Нет')}
+                    ${trackDetailRow('Начало предпрослушивания', t.previewStart ? (t.previewStart + ' сек.') : '—')}
+                </div>
+                <div class="rv-track-grid rv-track-grid-2">
+                    ${trackDetailRow('Обычный текст', (t.lyrics || '').trim() ? 'Добавлен' : 'Не добавлен')}
+                    ${trackDetailRow('Караоке TTML', ttmlCellHtml, true)}
+                </div>
+                <div class="rv-track-ai-slot"></div>
+                ${(t.lyrics || '').trim() ? `<details class="release-info-details"><summary>Показать текст трека</summary><pre>${escapeHTML(t.lyrics)}</pre></details>` : ''}
             </div>`;
         }).join('') || '<div class="empty-panel">Трек-лист пока пуст.</div>';
 
         const moderatorComment = (r.comment || '').trim();
-        const personEntries = [];
-        const addPersonRole = (name, role, badgeClass) => {
-            const cleanName = String(name || '').trim();
-            if(!cleanName) return;
-            const key = `${cleanName.toLowerCase()}__${String(role || '').toLowerCase()}`;
-            if(personEntries.some(item => item.key === key)) return;
-            personEntries.push({ key, name: cleanName, role, badgeClass });
-        };
-        addPersonRole(r.artist || '', 'Исполнитель', 'badge-ok');
-        tracks.forEach(t => {
-            addPersonRole(t.author || '', 'Автор', 'badge-amber');
-            addPersonRole(t.comp || '', 'Композитор', 'badge-amber');
-        });
-        const personsHtml = personEntries.length
-            ? personEntries.map(person => `<div class="release-info-person-chip"><span>${escapeHTML(person.name)}</span><span class="badge ${person.badgeClass}">${escapeHTML(person.role)}</span></div>`).join('')
-            : '<div class="text-sm">Информация о ролях не указана.</div>';
-        const releaseOwner = currentUser && currentUser.role === 'Administrator'
-            ? `<div class="release-info-box"><div class="release-meta-label">Кабинет артиста</div><div class="release-meta-value">${escapeHTML(r.userEmail || '—')}</div></div>`
-            : '';
+        const labelVal = String(r.label || '').trim() || 'AetherLab';
+
         document.getElementById('admRelInfo').innerHTML = `
-            <div class="release-info-modern">
-                <div class="release-info-hero">
-                    <img src="${coverUrl}" class="release-info-cover-big" alt="Обложка">
-                    <div>
-                        <div class="release-info-eyebrow">Данные релиза</div>
-                        <h2>${safeTitle}</h2>
-                        <p>${safeArtist}</p>
-                    </div>
+            <div class="rv-form-stack">
+                <div class="rv-row-title-artist">
+                    ${fieldBox('Название релиза', r.title || 'Без названия')}
+                    ${fieldBox('Артист', r.artist || '—')}
+                    ${fieldBox('feat.', r.feat || '—')}
                 </div>
-                <div class="release-info-grid-modern">
-                    ${releaseOwner}
-                    ${infoRow('Формат релиза', r.type || '—')}
-                    ${infoRow('Дата релиза', formatReleaseDate(r.releaseDate))}
-                    ${infoRow('Оригинальная дата релиза', formatReleaseDate(r.originalReleaseDate))}
-                    ${infoRow('Год', r.year || '—')}
-                    ${infoRow('Жанр', r.genre || '—')}
-                    ${infoRow('UPC', r.upc || '—')}
-                    ${r.label ? infoRow('Лейбл', r.label) : ''}
-                    ${r.feat ? infoRow('feat.', r.feat) : ''}
-                    ${infoRow('Использование ИИ в обложке', r.aiCoverUsed ? 'Да' : 'Нет')}
-                    ${infoRow('Статус', r.status || '—')}
-                    ${infoRow('Дата создания', r.date || '—')}
+                <div class="rv-row-2">
+                    ${fieldBox('Жанр', r.genre || '—')}
+                    ${fieldBox('Год', r.year || '—')}
                 </div>
-                <div class="release-info-section">
-                    <h3>Комментарий для модератора</h3>
+                <div class="rv-row-1">
+                    ${fieldBox('Лейбл', labelVal)}
+                </div>
+                <div class="rv-row-3">
+                    ${fieldBox('Дата релиза', formatReleaseDate(r.releaseDate))}
+                    ${fieldBox('Оригинальная дата релиза', formatReleaseDate(r.originalReleaseDate))}
+                    ${fieldBox('UPC', r.upc || '—')}
+                </div>
+                <div class="rv-row-comment">
+                    <div class="rv-field-label rv-label-center">Комментарий модератору</div>
                     <div class="release-info-comment">${moderatorComment ? escapeHTML(moderatorComment) : 'Комментарий не указан.'}</div>
                 </div>
             </div>`;
+
         const admRelTracksBox = document.getElementById('admRelTracks');
         admRelTracksBox.innerHTML = tracksHtml;
         document.getElementById('adminReleaseModal').classList.remove('hidden');
         if(typeof aetherUpgradeAllAudioPlayers === 'function') setTimeout(() => aetherUpgradeAllAudioPlayers(document.getElementById('adminReleaseModal')), 0);
     }
-
-
-    

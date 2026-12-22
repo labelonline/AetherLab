@@ -73,12 +73,29 @@
 <div style="display: flex; gap: 12px; flex-direction: column;"><button class="btn-primary" id="draftSaveBtn">Сохранить черновик</button><button class="btn-danger" id="draftDeleteBtn">Удалить черновик</button><button class="btn-outline" onclick="document.getElementById('uiDraftConfirm').classList.add('hidden')">Отмена (Остаться здесь)</button></div>
 </div>
 </div>
-<div class="overlay hidden" id="adminReleaseModal" style="align-items: flex-start; padding: 40px; overflow-y: auto; z-index: 10000;">
+<div class="overlay hidden" id="adminReleaseModal" onclick="if(event.target.id==='adminReleaseModal') document.getElementById('adminReleaseModal').classList.add('hidden')" style="align-items: flex-start; padding: 32px 20px; overflow-y: auto; z-index: 10000;">
 <button aria-label="Закрыть" class="kite-modal-close" onclick="document.getElementById('adminReleaseModal').classList.add('hidden')" type="button">×</button>
-<div class="dialog" style="max-width: 750px; width: 100%; margin: auto;">
-<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;"><h2>Детали релиза</h2></div>
-<div style="display: flex; gap: 24px; margin-bottom: 32px; flex-wrap: wrap;"><div style="width: 250px; max-width: 100%;"><img id="admRelCover" style="width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);"/><button class="btn-outline" id="admCoverDl" style="width: 100%; font-size: 12px;">Скачать обложку</button></div><div id="admRelInfo" style="flex: 1; min-width: 250px;"></div></div>
-<h3 style="font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">Медиафайлы и информация</h3><div id="admRelTracks" style="display: flex; flex-direction: column; gap: 12px;"></div>
+<div class="dialog release-view-dialog" style="max-width: 940px; width: 100%; margin: auto;">
+<div class="rv-modal-head">
+<h2>Детали релиза</h2>
+<div class="rv-head-badges" id="admRelHeadBadges"></div>
+</div>
+<div class="rv-hero-center">
+<div class="rv-format-pill" id="admRelFormatPill">—</div>
+<div class="rv-cover-col">
+<div class="rv-cover-box"><img id="admRelCover" alt="Обложка"/></div>
+<button class="btn-outline rv-cover-dl-btn" id="admCoverDl" type="button">Скачать обложку</button>
+</div>
+<div class="rv-cover-ai-slot" id="admRelCoverAi"></div>
+</div>
+<div id="admRelInfo"></div>
+<div class="rv-tracklist-card">
+<div class="rv-tracklist-head">
+<h3>Медиафайлы и информация</h3>
+<span class="text-sm" id="admRelTrackCount"></span>
+</div>
+<div id="admRelTracks" style="display: flex; flex-direction: column; gap: 14px;"></div>
+</div>
 </div>
 </div>
 <div class="overlay hidden" id="banView" style="background: var(--bg-body); z-index: 9999;"><div style="text-align: center;"><h1 id="banTitleText" style="font-size: 32px; color: var(--danger);">Ваш кабинет заблокирован</h1><button class="btn-outline" onclick="UI.alert('Причина блокировки', currentUser.banReason)" style="margin: 20px 10px;">Узнать причину</button><button class="btn-primary" onclick="logout()" style="margin: 20px 10px;">Выйти</button></div></div>

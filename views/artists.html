@@ -7,12 +7,38 @@
 <input class="artists-search" id="searchArtistsInput" oninput="renderArtistsSection()" placeholder="Поиск артиста..." type="text"/>
 <button class="btn-primary" id="btnAddArtist" onclick="handleAddArtistClick()" type="button">+ Добавить артиста</button>
 </div>
-<div class="artists-grid" id="artistsGrid"></div>
+<div class="artists-table-shell" id="artistsGrid"></div>
 
+<!-- Main Administrator: Choose cabinet before adding an artist -->
+<div class="overlay hidden" id="artistCabinetPickerModal" onclick="if(event.target.id==='artistCabinetPickerModal') closeArtistCabinetPickerModal()" style="z-index:10005;padding:24px;overflow-y:auto;align-items:flex-start;">
+<button aria-label="Закрыть" class="kite-modal-close" onclick="closeArtistCabinetPickerModal()" type="button">×</button>
+<div class="dialog artist-cabinet-picker-dialog" style="max-width:560px;width:100%;margin:auto;position:relative;text-align:left;">
+<h3 style="margin:0 0 8px;font-size:21px;font-weight:800;">В какой кабинет хотите добавить ещё одного артиста?</h3>
+<p class="text-sm" style="margin:0 0 16px;line-height:1.5;">Выберите кабинет, в который будет добавлен новый артист. Если выбрать кабинет с ролью «Артист», он сможет публиковать релизы на всех добавленных артистов.</p>
+<div class="form-group" style="margin-bottom:14px;">
+<input id="artistCabinetSearchInput" oninput="renderArtistCabinetPickerList()" placeholder="Поиск кабинета по логину или почте..." type="text"/>
+</div>
+<div class="artist-cabinet-picker-list" id="artistCabinetPickerList"></div>
+</div>
+</div>
+
+<!-- Full description / full email viewer ("Далее") -->
+<div class="overlay hidden" id="artistDetailModal" onclick="if(event.target.id==='artistDetailModal') closeArtistDetailModal()" style="z-index:10006;padding:24px;">
+<button aria-label="Закрыть" class="kite-modal-close" onclick="closeArtistDetailModal()" type="button">×</button>
+<div class="dialog artist-detail-dialog" style="max-width:520px;width:100%;margin:auto;position:relative;text-align:left;">
+<div class="artist-detail-kicker" id="artistDetailKicker">Описание</div>
+<h3 id="artistDetailTitle" style="margin:4px 0 14px;font-size:20px;font-weight:800;">Артист</h3>
+<div class="artist-detail-body" id="artistDetailBody"></div>
+<div class="artist-detail-actions" id="artistDetailActions"></div>
+</div>
+</div>
+
+<!-- Edit / Add Artist Modal -->
 <div class="overlay hidden" id="artistEditModal" onclick="if(event.target.id==='artistEditModal') closeArtistEditModal()" style="z-index:10005;padding:24px;overflow-y:auto;align-items:flex-start;">
 <button aria-label="Закрыть" class="kite-modal-close" onclick="closeArtistEditModal()" type="button">×</button>
-<div class="dialog" style="max-width:560px;width:100%;margin:auto;position:relative;text-align:left;">
-<h3 id="artistEditModalTitle" style="margin:0 0 18px;font-size:21px;">Редактировать артиста</h3>
+<div class="dialog" style="max-width:580px;width:100%;margin:auto;position:relative;text-align:left;">
+<h3 id="artistEditModalTitle" style="margin:0 0 8px;font-size:21px;">Редактировать артиста</h3>
+<div class="artist-target-cabinet-badge hidden" id="ap_target_cabinet_badge"></div>
 <div class="artist-photo-editor">
 <div class="artist-photo-preview" id="ap_photo_preview">A</div>
 <div style="display:flex;flex-direction:column;gap:8px;">
@@ -46,6 +72,10 @@
 <div class="form-group"><label>Genius</label><input id="ap_genius" placeholder="https://genius.com/artists/..." type="text"/></div>
 <div class="form-group"><label>Website</label><input id="ap_website" placeholder="https://..." type="text"/></div>
 </div>
+<div class="form-group" style="margin-top:4px;">
+<label>Другие ссылки (Spotify, Apple Music, Яндекс Музыка, VK и др. — по одной на строку)</label>
+<textarea id="ap_extra_links" placeholder="https://open.spotify.com/artist/...&#10;https://music.apple.com/..." rows="2"></textarea>
+</div>
 <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap;">
 <button class="btn-outline" onclick="closeArtistEditModal()" type="button">Отмена</button>
 <button class="btn-primary" onclick="saveArtistProfileForm()" type="button">Сохранить</button>
@@ -53,6 +83,7 @@
 </div>
 </div>
 
+<!-- Restriction Notice Modal -->
 <div class="overlay hidden" id="artistNoticeModal" onclick="if(event.target.id==='artistNoticeModal') closeArtistNoticeModal()" style="z-index:10006;padding:24px;">
 <button aria-label="Закрыть" class="kite-modal-close" onclick="closeArtistNoticeModal()" type="button">×</button>
 <div class="dialog artist-notice-dialog">
