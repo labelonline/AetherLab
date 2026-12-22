@@ -18,7 +18,7 @@
                 userEmail: preserveExisting ? (existingRelease.userEmail || currentUser.email) : currentUser.email,
                 type: document.getElementById('r_type').value, 
                 title: document.getElementById('r_title').value || 'Без названия', 
-                artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (getMultiVal('r_artist_container') || currentUser.login),
+                artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? (typeof window.getSelectedArtistForArtistRole === 'function' ? window.getSelectedArtistForArtistRole('r_artist_container') : window.getLockedArtistNameForUser()) : (getMultiVal('r_artist_container') || currentUser.login),
                 feat: (document.getElementById('r_feat') ? document.getElementById('r_feat').value.trim() : ''),
                 label: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? 'AetherLab' : (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''), 
                 genre: document.getElementById('r_genre').value, 
@@ -123,7 +123,7 @@
             document.getElementById('r_'+key).value = (key==='title' && r.title==='Без названия') ? '' : (r[key] || ''); 
         });
         
-        setMultiVal('r_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (r.artist || ''), 'Артист');
+        setMultiVal('r_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? (typeof window.getSelectedArtistForArtistRole === 'function' ? window.getSelectedArtistForArtistRole(null, r.artist || '') : window.getLockedArtistNameForUser()) : (r.artist || ''), 'Артист');
         const rFeatEl = document.getElementById('r_feat'); if(rFeatEl) rFeatEl.value = r.feat || '';
         if(typeof window.syncReleaseLabelField === 'function') window.syncReleaseLabelField(r);
         if(r && r.status === 'Отклонён' && currentUser.role !== 'Administrator') setTimeout(updateReleaseChangeComment, 0);
@@ -542,7 +542,7 @@
         if(typeof window.refreshTrackAiProofFields === 'function') window.refreshTrackAiProofFields();
         if(typeof aetherRenderTrackTechnicalCheck === 'function') aetherRenderTrackTechnicalCheck(t);
 
-        setMultiVal('t_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : (t.artist || ''), 'Артист');
+        setMultiVal('t_artist_container', (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? (typeof window.getSelectedArtistForArtistRole === 'function' ? window.getSelectedArtistForArtistRole(null, t.artist || '') : window.getLockedArtistNameForUser()) : (t.artist || ''), 'Артист');
         const tFeatEl = document.getElementById('t_feat');
         if(tFeatEl) tFeatEl.value = t.feat || '';
         setMultiVal('t_author_container', t.author || '', 'Имя Фамилия');
@@ -588,7 +588,7 @@
         const reqFields = ['t_title', 't_lang', 't_lyrics']; let hasErr = false;
         reqFields.forEach(id => { const el = document.getElementById(id); if(!el || !el.value) { if(el) el.classList.add('error-field'); hasErr = true; } });
 
-        const artist = (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : getMultiVal('t_artist_container');
+        const artist = (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? (typeof window.getSelectedArtistForArtistRole === 'function' ? window.getSelectedArtistForArtistRole('t_artist_container') : window.getLockedArtistNameForUser()) : getMultiVal('t_artist_container');
         const author = getMultiVal('t_author_container');
         const comp = getMultiVal('t_comp_container');
         const resolvedTrackType = getTrackTypeValue();
@@ -729,7 +729,7 @@
                 userEmail: (existingRelease && isAdmin) ? existingRelease.userEmail : currentUser.email,
                 type,
                 title: document.getElementById('r_title').value,
-                artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? window.getLockedArtistNameForUser() : getMultiVal('r_artist_container'),
+                artist: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? (typeof window.getSelectedArtistForArtistRole === 'function' ? window.getSelectedArtistForArtistRole('r_artist_container') : window.getLockedArtistNameForUser()) : getMultiVal('r_artist_container'),
                 feat: (document.getElementById('r_feat') ? document.getElementById('r_feat').value.trim() : ''),
                 label: (typeof window.isArtistOnlyRole === 'function' && window.isArtistOnlyRole()) ? 'AetherLab' : (document.getElementById('r_label') ? document.getElementById('r_label').value.trim() : ''),
                 genre: document.getElementById('r_genre').value,
@@ -946,19 +946,54 @@
         const title = `${escapeHTML(t.title || r.title || 'Трек')} — текст трека`;
         UI.alert(title, `<div style="white-space:pre-wrap;line-height:1.7;color:#eef2fb;font-size:14px;">${escapeHTML(lyrics)}</div>`);
     }
-    function downloadTrackTTML(releaseId, trackIndex){
+    async function downloadTrackTTML(releaseId, trackIndex){
         const r = appState.releases.find(x => String(x.id) === String(releaseId));
         const t = r && r.tracks && r.tracks[trackIndex];
-        const ttml = getTrackTTMLText(t).trim();
-        if(!ttml) return UI.alert('TTML недоступен', 'Синхронизированный караоке-текст для этого трека не добавлен.');
-        if(/^data:/i.test(ttml)) {
-            window.open(ttml, '_blank', 'noopener');
-            return;
+        const artistPart = sanitizeDownloadFilePart((r && r.artist) || (t && t.artist) || 'Artist', 'Artist');
+        const releasePart = sanitizeDownloadFilePart((r && r.title) || (t && t.title) || 'Release', 'Release');
+        const filename = `${artistPart} - ${releasePart}.ttml`;
+
+        const raw = getTrackTTMLText(t).trim();
+        const remoteUrl = String((t && (t.ttmlUrl || (t.ttmlCloudinary && t.ttmlCloudinary.url))) || '').trim();
+        const source = raw || remoteUrl;
+        if(!source) return UI.alert('TTML недоступен', 'Синхронизированный караоке-текст для этого трека не добавлен.');
+
+        try {
+            if(/^https?:\/\//i.test(source)) {
+                const res = await fetch(source, { mode: 'cors', credentials: 'omit' });
+                if(!res.ok) throw new Error('HTTP ' + res.status);
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                triggerNamedDownload(url, filename);
+                setTimeout(() => URL.revokeObjectURL(url), 15000);
+                return;
+            }
+            if(/^data:/i.test(source)) {
+                const blob = typeof dataURLToBlob === 'function' ? dataURLToBlob(source) : null;
+                if(blob) {
+                    const url = URL.createObjectURL(blob);
+                    triggerNamedDownload(url, filename);
+                    setTimeout(() => URL.revokeObjectURL(url), 15000);
+                    return;
+                }
+                triggerNamedDownload(source, filename);
+                return;
+            }
+            const blob = new Blob([source], { type: 'application/ttml+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            triggerNamedDownload(url, filename);
+            setTimeout(() => URL.revokeObjectURL(url), 15000);
+        } catch(err) {
+            console.warn('TTML download fallback:', err);
+            if(/^https?:\/\//i.test(source)) {
+                triggerNamedDownload(source, filename);
+            } else {
+                const blob = new Blob([source], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                triggerNamedDownload(url, filename);
+                setTimeout(() => URL.revokeObjectURL(url), 15000);
+            }
         }
-        const blob = new Blob([ttml], {type:'text/plain;charset=utf-8'});
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank', 'noopener');
-        setTimeout(()=>URL.revokeObjectURL(url), 10000);
     }
     function renderReleaseTrackTable(r){
         const tracks = Array.isArray(r.tracks) ? r.tracks : [];

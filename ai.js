@@ -193,6 +193,7 @@
                 const track = tracks[index] || {};
                 const old = card.querySelector('.release-info-ai-checks');
                 if(old) old.remove();
+                const aiSlot = card.querySelector('.rv-track-ai-slot');
                 const sub = card.querySelector('.release-info-track-sub');
                 const holder = document.createElement('div');
                 holder.className = 'release-info-ai-checks';
@@ -203,7 +204,8 @@
                 if(textProof) proofLinks.push(`<a href="${escapeAttrLocal(textProof)}" target="_blank" rel="noopener">Видео-доказательство текста</a>`);
                 const proofHtml = proofLinks.length ? `<div class="release-info-ai-proof-links"><strong>Доказательства:</strong> ${proofLinks.join(' • ')}</div>` : '';
                 holder.innerHTML = `<div class="release-info-ai-checks-title">Использование ИИ</div>${readonlyAiList(track.aiUsage || track.aiUsageOptions || track.aiUsageLabels || '')}${proofHtml}`;
-                if(sub && sub.parentNode) sub.insertAdjacentElement('afterend', holder);
+                if(aiSlot) { aiSlot.innerHTML = ''; aiSlot.appendChild(holder); }
+                else if(sub && sub.parentNode) sub.insertAdjacentElement('afterend', holder);
                 else card.appendChild(holder);
             });
         }

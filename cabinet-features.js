@@ -315,7 +315,7 @@
     }
 
     // =========================================================================
-    // 2. ARTISTS DIRECTORY SECTION
+    // 2. ARTISTS DIRECTORY SECTION (Single-Row Table, Domain Logos, Cabinet Picker)
     // =========================================================================
     function getUserSavedArtistProfilesMap(user) {
         const u = user || getCurrentUserSafe();
@@ -334,27 +334,60 @@
         return map;
     }
 
+    function getAllowedArtistsForArtistUser(user) {
+        const u = user || getCurrentUserSafe();
+        if (!u) return [];
+        const savedMap = getUserSavedArtistProfilesMap(u);
+        const hiddenSet = new Set((Array.isArray(u.hiddenArtists) ? u.hiddenArtists : []).map(normalizeArtistKey));
+        const namesOrdered = [];
+        const seen = new Set();
+
+        const pushName = (rawName, ignoreHidden) => {
+            const clean = String(rawName || '').trim();
+            const key = normalizeArtistKey(clean);
+            if (!clean || !key || seen.has(key)) return;
+            if (!ignoreHidden && hiddenSet.has(key)) return;
+            seen.add(key);
+            namesOrdered.push({ key, name: clean });
+        };
+
+        // 1. Primary locked artist from questionnaire / login (always present)
+        pushName(getLockedArtistNameForUser(u), true);
+
+        // 2. Additional artists explicitly granted by Main Administrator
+        if (Array.isArray(u.allowedArtists)) {
+            u.allowedArtists.forEach(n => pushName(n, false));
+        }
+
+        // 3. Backward-compatible fallback: profiles marked addedByAdmin
+        Object.values(savedMap).forEach(p => {
+            if (p && p.name && p.addedByAdmin) pushName(p.name, false);
+        });
+
+        return namesOrdered.map((entry, idx) => {
+            const existing = savedMap[entry.key] || (idx === 0 && Object.keys(savedMap).length === 1 && !Object.values(savedMap)[0].addedByAdmin ? Object.values(savedMap)[0] : {}) || {};
+            return {
+                key: entry.key,
+                name: entry.name,
+                photo: existing.photo || '',
+                description: existing.description || '',
+                email: existing.email || (idx === 0 ? (u.email || '') : ''),
+                socials: Object.assign({
+                    telegram: '', tiktok: '', youtube: '', instagram: '', genius: '', website: ''
+                }, existing.socials || {}),
+                extraLinks: Array.isArray(existing.extraLinks) ? existing.extraLinks.slice() : [],
+                locked: true
+            };
+        });
+    }
+
     function getArtistsListForCurrentUser() {
         const u = getCurrentUserSafe();
         if (!u) return [];
 
-        // Artist role: strictly ONE artist (the one from questionnaire)
+        // Artist role: primary artist from questionnaire + any extra artists added by Main Administrator
         if (isArtistOnlyRole(u)) {
-            const lockedName = getLockedArtistNameForUser(u);
-            const savedMap = getUserSavedArtistProfilesMap(u);
-            const lockedKey = normalizeArtistKey(lockedName);
-            const existing = savedMap[lockedKey] || Object.values(savedMap)[0] || {};
-            return [{
-                key: lockedKey,
-                name: lockedName,
-                photo: existing.photo || '',
-                description: existing.description || '',
-                email: existing.email || u.email || '',
-                socials: Object.assign({
-                    telegram: '', tiktok: '', youtube: '', instagram: '', genius: '', website: ''
-                }, existing.socials || {}),
-                locked: true
-            }];
+            return getAllowedArtistsForArtistUser(u);
         }
 
         const hiddenSet = new Set((Array.isArray(u.hiddenArtists) ? u.hiddenArtists : []).map(normalizeArtistKey));
@@ -376,6 +409,7 @@
                 description: '',
                 email: '',
                 socials: { telegram: '', tiktok: '', youtube: '', instagram: '', genius: '', website: '' },
+                extraLinks: [],
                 sourceKeys: []
             };
             if (!prev.sourceKeys.includes(origKey)) prev.sourceKeys.push(origKey);
@@ -386,6 +420,9 @@
                 if (meta.email) prev.email = meta.email;
                 if (meta.socials) {
                     prev.socials = Object.assign({}, prev.socials, meta.socials);
+                }
+                if (Array.isArray(meta.extraLinks) && meta.extraLinks.length) {
+                    prev.extraLinks = meta.extraLinks.slice();
                 }
             }
             byKey[key] = prev;
@@ -403,10 +440,13 @@
                     });
                 }
             });
-            // Merge profile metadata from other users' artist profiles
+            // Merge profile metadata & allowed artists from all users
             const allUsers = (typeof appState !== 'undefined' && Array.isArray(appState.users)) ? appState.users : [];
             allUsers.forEach(other => {
-                if (!other || String(other.id) === String(u.id)) return;
+                if (!other || other.isDeletedCabinet || String(other.id) === String(u.id)) return;
+                if (Array.isArray(other.allowedArtists)) {
+                    other.allowedArtists.forEach(a => upsert(a, null, a));
+                }
                 const oMap = getUserSavedArtistProfilesMap(other);
                 Object.values(oMap).forEach(p => upsert(p.name, p, p.name));
             });
@@ -422,6 +462,9 @@
                     });
                 }
             });
+            if (Array.isArray(u.allowedArtists)) {
+                u.allowedArtists.forEach(a => upsert(a, null, a));
+            }
         }
 
         // Apply current user's own saved / manually added / edited profiles last (highest priority)
@@ -436,6 +479,7 @@
                 description: '',
                 email: '',
                 socials: { telegram: '', tiktok: '', youtube: '', instagram: '', genius: '', website: '' },
+                extraLinks: [],
                 sourceKeys: [key]
             };
             byKey[key] = Object.assign({}, existing, {
@@ -446,7 +490,8 @@
                 email: p.email || '',
                 socials: Object.assign({
                     telegram: '', tiktok: '', youtube: '', instagram: '', genius: '', website: ''
-                }, p.socials || {})
+                }, p.socials || {}),
+                extraLinks: Array.isArray(p.extraLinks) ? p.extraLinks.slice() : (existing.extraLinks || [])
             });
         });
 
@@ -459,6 +504,7 @@
                 description: '',
                 email: u.email || '',
                 socials: { telegram: '', tiktok: '', youtube: '', instagram: '', genius: '', website: '' },
+                extraLinks: [],
                 sourceKeys: [normalizeArtistKey(u.login)]
             });
         }
@@ -483,6 +529,152 @@
         return 'https://' + raw.replace(/^\/+/, '');
     }
 
+    function detectSocialPlatform(href, fallbackKey) {
+        let host = '';
+        try {
+            host = new URL(href).hostname.toLowerCase().replace(/^www\./, '');
+        } catch (e) {
+            host = String(href || '').toLowerCase();
+        }
+
+        if (host.includes('spotify.com') || host.includes('spoti.fi')) {
+            return {
+                id: 'spotify', name: 'Spotify', color: '#1DB954',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.56-1.15a.75.75 0 0 1-.33-1.46c4.58-1.05 8.5-.6 11.67 1.33a.75.75 0 0 1 .25 1.03zm1.22-2.72a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.8c4.37-1.32 9.8-.68 13.5 1.6a.94.94 0 0 1 .31 1.29zm.11-2.83C14.04 8.57 7.66 8.36 3.96 9.48a1.12 1.12 0 1 1-.65-2.15c4.25-1.29 11.3-1.04 15.75 1.6a1.12 1.12 0 0 1-1.15 1.94z"/></svg>'
+            };
+        }
+        if (host.includes('music.apple.com') || host.includes('itunes.apple.com') || host.includes('apple.co')) {
+            return {
+                id: 'apple', name: 'Apple Music', color: '#FA243C',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.5 3.2v11.15a3.35 3.35 0 1 1-1.8-2.97V7.45l-7.9 1.68v7.67a3.35 3.35 0 1 1-1.8-2.97V6.6c0-.72.5-1.34 1.2-1.49l8.5-1.82c.93-.2 1.8.51 1.8 1.46z"/></svg>'
+            };
+        }
+        if (host.includes('music.yandex') || host.includes('yandex.')) {
+            return {
+                id: 'yandex', name: 'Яндекс Музыка', color: '#FFCC00',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.1 15h-1.85v-4.25h-1.02L9.9 17H7.82l2.58-4.63A3.57 3.57 0 0 1 8.4 9.1c0-2.1 1.47-3.45 3.87-3.45h2.83V17zm-1.85-9.8h-.98c-1.22 0-1.95.73-1.95 1.93 0 1.23.7 1.95 1.95 1.95h.98V7.2z"/></svg>'
+            };
+        }
+        if (host.includes('vk.com') || host.includes('vk.ru') || host.includes('vk.me')) {
+            return {
+                id: 'vk', name: 'VK', color: '#0077FF',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.78 17.5c-5.47 0-8.59-3.75-8.72-10h2.74c.09 4.59 2.11 6.53 3.71 6.93V7.5h2.58v3.96c1.58-.17 3.24-1.98 3.8-3.96h2.58a7.83 7.83 0 0 1-3.57 4.98 8.08 8.08 0 0 1 4.18 5.02h-2.84c-.6-1.87-2.1-3.32-4.1-3.52v3.52h-.36z"/></svg>'
+            };
+        }
+        if (host.includes('t.me') || host.includes('telegram.') || (!host && fallbackKey === 'telegram')) {
+            return {
+                id: 'telegram', name: 'Telegram', color: '#29B6F6',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.3 2.9 11.4c-1.26.5-1.25 1.21-.23 1.53l4.75 1.48 11-6.94c.52-.32 1-.15.6.2l-8.9 8.04-.35 4.94c.5 0 .72-.23 1-.5l2.4-2.33 4.98 3.68c.92.5 1.58.24 1.8-.85l3.27-15.4c.33-1.34-.5-1.95-1.82-1.45z"/></svg>'
+            };
+        }
+        if (host.includes('tiktok.com') || (!host && fallbackKey === 'tiktok')) {
+            return {
+                id: 'tiktok', name: 'TikTok', color: '#25F4EE',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .54.04.79.12V9.77a5.7 5.7 0 1 0 4.89 5.63V9.09a7.35 7.35 0 0 0 4.3 1.38V7.4a4.28 4.28 0 0 1-3.24-1.58z"/></svg>'
+            };
+        }
+        if (host.includes('youtube.com') || host.includes('youtu.be') || (!host && fallbackKey === 'youtube')) {
+            return {
+                id: 'youtube', name: 'YouTube', color: '#FF3B30',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 4.9 12 4.9 12 4.9h0s-4.2 0-7 .2c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.2 6.8.2s4.2 0 7-.2c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.5C22 9.6 21.8 8 21.8 8zM9.9 14.8V9.2l5.4 2.8-5.4 2.8z"/></svg>'
+            };
+        }
+        if (host.includes('instagram.com') || host.includes('instagr.am') || (!host && fallbackKey === 'instagram')) {
+            return {
+                id: 'instagram', name: 'Instagram', color: '#E1306C',
+                svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg>'
+            };
+        }
+        if (host.includes('genius.com') || (!host && fallbackKey === 'genius')) {
+            return {
+                id: 'genius', name: 'Genius', color: '#FFFF64',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.2 4C7.5 4 4 7.45 4 12s3.5 8 8.2 8c4.4 0 7.6-2.95 7.8-7.45V11h-7.8v2.6h4.6c-.45 2.05-2.1 3.5-4.6 3.5-3.05 0-5.2-2.2-5.2-5.1s2.15-5.1 5.2-5.1c1.55 0 2.9.6 3.85 1.55l2.15-2.1C16.7 4.9 14.65 4 12.2 4z"/></svg>'
+            };
+        }
+        if (host.includes('soundcloud.com')) {
+            return {
+                id: 'soundcloud', name: 'SoundCloud', color: '#FF5500',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 10.5c-.4 0-.8.08-1.15.22A4.5 4.5 0 0 0 12 7c-.35 0-.7.04-1.02.12v9.88h6.52a3.25 3.25 0 1 0 0-6.5zM9.2 8.2a.65.65 0 0 0-.65.65v7.5a.65.65 0 1 0 1.3 0v-7.5a.65.65 0 0 0-.65-.65zm-2.3 1.9a.65.65 0 0 0-.65.65v5.6a.65.65 0 1 0 1.3 0v-5.6a.65.65 0 0 0-.65-.65zm-2.3 1.7a.65.65 0 0 0-.65.65v3.9a.65.65 0 1 0 1.3 0v-3.9a.65.65 0 0 0-.65-.65z"/></svg>'
+            };
+        }
+        if (host.includes('x.com') || host.includes('twitter.com')) {
+            return {
+                id: 'x', name: 'X', color: '#E2E8F0',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 3H21l-6.56 7.5L22 21h-6.06l-4.74-6.2L5.77 21H3l7.02-8.02L2.5 3h6.21l4.29 5.67L18.24 3zm-1.06 16.2h1.68L7.64 4.7H5.84l11.34 14.5z"/></svg>'
+            };
+        }
+        if (host.includes('discord.gg') || host.includes('discord.com')) {
+            return {
+                id: 'discord', name: 'Discord', color: '#5865F2',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.54 5.3A16.5 16.5 0 0 0 15.4 4a11.3 11.3 0 0 0-.52 1.07 15.3 15.3 0 0 0-5.76 0A11.3 11.3 0 0 0 8.6 4a16.5 16.5 0 0 0-4.14 1.3C1.83 9.25 1.12 13.1 1.48 16.9a16.7 16.7 0 0 0 5.08 2.58c.41-.56.78-1.15 1.1-1.78-.6-.23-1.18-.5-1.72-.83.14-.1.28-.21.42-.32 3.32 1.55 6.94 1.55 10.22 0 .14.11.28.22.42.32-.54.33-1.12.6-1.72.83.32.63.69 1.22 1.1 1.78a16.6 16.6 0 0 0 5.08-2.58c.42-4.4-.72-8.22-3.02-11.6zM8.68 14.56c-.99 0-1.8-.91-1.8-2.03s.8-2.03 1.8-2.03 1.82.91 1.8 2.03c0 1.12-.8 2.03-1.8 2.03zm6.64 0c-.99 0-1.8-.91-1.8-2.03s.8-2.03 1.8-2.03 1.82.91 1.8 2.03c0 1.12-.8 2.03-1.8 2.03z"/></svg>'
+            };
+        }
+        if (host.includes('twitch.tv')) {
+            return {
+                id: 'twitch', name: 'Twitch', color: '#9146FF',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 3L3 6.2v13.6h4.2V22l2.6-2.2h3.8L21 12.6V3H4.2zm14.8 8.8l-3 3h-4.6l-2.6 2.2v-2.2H5.6V4.8h13.4v7zM15 7.4h-1.8v4.2H15V7.4zm-4.4 0H8.8v4.2h1.8V7.4z"/></svg>'
+            };
+        }
+        if (host.includes('deezer.com')) {
+            return {
+                id: 'deezer', name: 'Deezer', color: '#A238FF',
+                svg: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="15" width="3.5" height="3" rx=".7"/><rect x="8" y="12" width="3.5" height="6" rx=".7"/><rect x="13" y="9" width="3.5" height="9" rx=".7"/><rect x="18" y="6" width="3.5" height="12" rx=".7"/></svg>'
+            };
+        }
+        if (host.includes('band.link') || host.includes('bandlink')) {
+            return {
+                id: 'bandlink', name: 'BandLink', color: '#FF3366',
+                svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>'
+            };
+        }
+
+        // Default Website globe icon
+        return {
+            id: 'website', name: host || 'Website', color: '#38BDF8',
+            svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3.6" y1="9" x2="20.4" y2="9"></line><line x1="3.6" y1="15" x2="20.4" y2="15"></line><path d="M11.5 3a17 17 0 0 0 0 18"></path><path d="M12.5 3a17 17 0 0 1 0 18"></path></svg>'
+        };
+    }
+
+    function collectArtistSocialLinks(artist) {
+        const items = [];
+        const seenHref = new Set();
+        const soc = (artist && artist.socials) ? artist.socials : {};
+        ['telegram', 'tiktok', 'youtube', 'instagram', 'genius', 'website'].forEach(k => {
+            const val = String(soc[k] || '').trim();
+            if (!val) return;
+            const href = normalizeSocialHref(k, val);
+            if (!href || seenHref.has(href.toLowerCase())) return;
+            seenHref.add(href.toLowerCase());
+            items.push({ href, key: k });
+        });
+        const extras = Array.isArray(artist && artist.extraLinks) ? artist.extraLinks : [];
+        extras.forEach(raw => {
+            const val = String(raw || '').trim();
+            if (!val) return;
+            const href = normalizeSocialHref('website', val);
+            if (!href || seenHref.has(href.toLowerCase())) return;
+            seenHref.add(href.toLowerCase());
+            items.push({ href, key: 'website' });
+        });
+        return items;
+    }
+
+    function buildDescPreview(desc) {
+        const clean = String(desc || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return '';
+        const words = clean.split(' ');
+        if (words.length <= 3 && clean.length <= 24) return clean;
+        let snippet = words.slice(0, 3).join(' ');
+        if (snippet.length > 26) snippet = snippet.slice(0, 24).trim();
+        return snippet;
+    }
+
+    function buildEmailPreview(email) {
+        const clean = String(email || '').trim();
+        if (!clean) return '';
+        return clean.slice(0, Math.min(6, clean.length));
+    }
+
     function renderArtistsSection() {
         const grid = document.getElementById('artistsGrid');
         if (!grid) return;
@@ -492,8 +684,12 @@
         const sub = document.getElementById('artistsSectionSubtitle');
         if (sub) {
             if (isMainAdminSafe(u)) sub.textContent = 'Все артисты со всех релизов AetherLab (редактирование, добавление и удаление)';
-            else if (isArtistOnlyRole(u)) sub.textContent = 'Профиль вашего артиста из анкеты';
-            else sub.textContent = 'Управление профилями артистов вашего кабинета';
+            else if (isArtistOnlyRole(u)) {
+                const cnt = getAllowedArtistsForArtistUser(u).length;
+                sub.textContent = cnt > 1 ? 'Профили артистов, доступных в вашем кабинете' : 'Профиль вашего артиста из анкеты';
+            } else {
+                sub.textContent = 'Управление профилями артистов вашего кабинета';
+            }
         }
 
         const q = (document.getElementById('searchArtistsInput')?.value || '').trim().toLowerCase();
@@ -503,57 +699,117 @@
         }
 
         if (!list.length) {
-            grid.innerHTML = '<div class="empty-panel" style="grid-column:1/-1;">Артисты пока не найдены.</div>';
+            grid.innerHTML = '<div class="empty-panel">Артисты пока не найдены.</div>';
             return;
         }
 
-        const socialLabels = [
-            ['telegram', 'Telegram'],
-            ['tiktok', 'TikTok'],
-            ['youtube', 'YouTube'],
-            ['instagram', 'Instagram'],
-            ['genius', 'Genius'],
-            ['website', 'Website']
-        ];
+        const vinylPlaceholderSvg = '<svg class="artist-vinyl-placeholder" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e5e7eb"/><circle cx="20" cy="20" r="14" fill="#d1d5db"/><circle cx="20" cy="20" r="3.4" fill="#9ca3af"/></svg>';
+        const pencilSvg = '<svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>';
+        const trashSvg = '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
 
-        grid.innerHTML = list.map(a => {
-            const initial = escapeHTML((a.name || 'A').trim().charAt(0).toUpperCase());
+        const rowsHtml = list.map(a => {
+            const safeKey = escapeAttr(a.key);
             const avatarHtml = a.photo
                 ? `<img src="${escapeAttr(a.photo)}" alt="${escapeAttr(a.name)}">`
-                : initial;
-            const socialsHtml = socialLabels
-                .map(([k, label]) => {
-                    const val = a.socials && a.socials[k] ? String(a.socials[k]).trim() : '';
-                    if (!val) return '';
-                    const href = normalizeSocialHref(k, val);
-                    return `<a class="artist-social-pill" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
-                })
-                .filter(Boolean)
-                .join('');
+                : vinylPlaceholderSvg;
 
-            const safeKey = escapeAttr(a.key);
-            return `<div class="artist-card">
-                <div class="artist-card-head">
-                    <div class="artist-identity">
-                        <div class="artist-avatar-box">${avatarHtml}</div>
-                        <div class="artist-name-block">
-                            <div class="artist-name-title">${escapeHTML(a.name)}</div>
-                            ${a.email ? `<div class="artist-email-sub">${escapeHTML(a.email)}</div>` : ''}
-                        </div>
-                    </div>
-                    <div class="artist-card-actions">
-                        <button type="button" class="artist-icon-btn" title="Редактировать профиль артиста" onclick="openArtistEditModal('${safeKey}')">
-                            <svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-                        </button>
-                        <button type="button" class="artist-icon-btn danger" title="Удалить артиста" onclick="handleDeleteArtistClick('${safeKey}')">
-                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-                        </button>
-                    </div>
+            const descText = String(a.description || '').trim();
+            const descCellHtml = descText
+                ? `<span class="artist-cell-snippet">${escapeHTML(buildDescPreview(descText))}…</span><button type="button" class="artist-more-btn" onclick="openArtistDetailPopup('${safeKey}', 'description')">Далее</button>`
+                : '<span class="artist-cell-empty">—</span>';
+
+            const links = collectArtistSocialLinks(a);
+            const socialsCellHtml = links.length
+                ? `<div class="artist-social-icons">${links.map(item => {
+                    const plat = detectSocialPlatform(item.href, item.key);
+                    return `<a class="artist-social-icon-btn" href="${escapeAttr(item.href)}" target="_blank" rel="noopener noreferrer" title="${escapeAttr(plat.name)}" aria-label="${escapeAttr(plat.name)}" style="--brand-color:${escapeAttr(plat.color)};">${plat.svg}</a>`;
+                }).join('')}</div>`
+                : '<span class="artist-cell-empty">—</span>';
+
+            const emailText = String(a.email || '').trim();
+            const emailCellHtml = emailText
+                ? `<span class="artist-cell-snippet">${escapeHTML(buildEmailPreview(emailText))}…</span><button type="button" class="artist-more-btn" onclick="openArtistDetailPopup('${safeKey}', 'email')">Далее</button>`
+                : '<span class="artist-cell-empty">—</span>';
+
+            return `<div class="artist-list-row">
+                <div class="artist-col artist-col-name">
+                    <div class="artist-row-avatar">${avatarHtml}</div>
+                    <div class="artist-row-name-text">${escapeHTML(a.name)}</div>
                 </div>
-                ${a.description ? `<div class="artist-desc">${escapeHTML(a.description)}</div>` : '<div class="text-sm" style="opacity:.65;">Описание пока не добавлено.</div>'}
-                ${socialsHtml ? `<div class="artist-socials">${socialsHtml}</div>` : ''}
+                <div class="artist-col artist-col-desc" data-col-label="Описание">
+                    <div class="artist-col-inline">${descCellHtml}</div>
+                </div>
+                <div class="artist-col artist-col-socials" data-col-label="Соц. сети">
+                    ${socialsCellHtml}
+                </div>
+                <div class="artist-col artist-col-email" data-col-label="Почта">
+                    <div class="artist-col-inline">${emailCellHtml}</div>
+                </div>
+                <div class="artist-col artist-col-actions">
+                    <button type="button" class="artist-row-action-btn" title="Редактировать профиль артиста" aria-label="Редактировать профиль артиста" onclick="openArtistEditModal('${safeKey}')">${pencilSvg}</button>
+                    <button type="button" class="artist-row-action-btn danger" title="Удалить артиста" aria-label="Удалить артиста" onclick="handleDeleteArtistClick('${safeKey}')">${trashSvg}</button>
+                </div>
             </div>`;
         }).join('');
+
+        grid.innerHTML = `
+            <div class="artist-list-head">
+                <div>Имя</div>
+                <div>Описание</div>
+                <div>Соц. сети</div>
+                <div>Почта</div>
+                <div></div>
+            </div>
+            <div class="artist-list-body">${rowsHtml}</div>
+        `;
+    }
+
+    function openArtistDetailPopup(key, field) {
+        const list = getArtistsListForCurrentUser();
+        const artist = list.find(a => a.key === key);
+        if (!artist) return;
+        const modal = document.getElementById('artistDetailModal');
+        const kicker = document.getElementById('artistDetailKicker');
+        const title = document.getElementById('artistDetailTitle');
+        const body = document.getElementById('artistDetailBody');
+        const actions = document.getElementById('artistDetailActions');
+        if (!modal || !body) return;
+        ensureModalOnBody(modal);
+
+        if (title) title.textContent = artist.name || 'Артист';
+        if (field === 'email') {
+            if (kicker) kicker.textContent = 'Почта';
+            const email = String(artist.email || '').trim();
+            body.innerHTML = `<div class="artist-detail-email-box">${escapeHTML(email || '—')}</div>`;
+            if (actions) {
+                actions.innerHTML = email
+                    ? `<button type="button" class="btn-primary" onclick="copyArtistEmailText('${escapeAttr(email)}', this)">Скопировать почту</button><a class="btn-outline" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" href="mailto:${escapeAttr(email)}">Написать</a>`
+                    : '';
+            }
+        } else {
+            if (kicker) kicker.textContent = 'Описание';
+            body.innerHTML = `<div class="artist-detail-desc-box">${escapeHTML(artist.description || 'Описание пока не добавлено.')}</div>`;
+            if (actions) actions.innerHTML = '';
+        }
+        modal.classList.remove('hidden');
+    }
+
+    function closeArtistDetailModal() {
+        const modal = document.getElementById('artistDetailModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    async function copyArtistEmailText(email, btn) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(email);
+            }
+            if (btn) {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано!';
+                setTimeout(() => { btn.textContent = old; }, 1500);
+            }
+        } catch (e) {}
     }
 
     function ensureModalOnBody(modal) {
@@ -576,6 +832,61 @@
         if (modal) modal.classList.add('hidden');
     }
 
+    // Main Administrator cabinet picker before adding an artist
+    function openArtistCabinetPickerModal() {
+        const modal = document.getElementById('artistCabinetPickerModal');
+        if (!modal) return openArtistEditModal(null);
+        ensureModalOnBody(modal);
+        const search = document.getElementById('artistCabinetSearchInput');
+        if (search) search.value = '';
+        renderArtistCabinetPickerList();
+        modal.classList.remove('hidden');
+    }
+
+    function closeArtistCabinetPickerModal() {
+        const modal = document.getElementById('artistCabinetPickerModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function renderArtistCabinetPickerList() {
+        const box = document.getElementById('artistCabinetPickerList');
+        if (!box) return;
+        const q = (document.getElementById('artistCabinetSearchInput')?.value || '').trim().toLowerCase();
+        const users = ((typeof appState !== 'undefined' && Array.isArray(appState.users)) ? appState.users : [])
+            .filter(x => x && !x.isDeletedCabinet)
+            .filter(x => !q || `${x.login || ''} ${x.email || ''} ${typeof getUserRoleName === 'function' ? getUserRoleName(x) : (x.role || '')}`.toLowerCase().includes(q));
+
+        if (!users.length) {
+            box.innerHTML = '<div class="empty-panel" style="padding:18px;box-shadow:none;">Кабинеты не найдены.</div>';
+            return;
+        }
+
+        box.innerHTML = users.map(cab => {
+            const roleLabel = typeof getUserRoleName === 'function' ? getUserRoleName(cab) : (cab.role || 'Артист');
+            const initial = escapeHTML((cab.login || cab.email || 'U').trim().charAt(0).toUpperCase());
+            const av = cab.avatar
+                ? `<img src="${escapeAttr(cab.avatar)}" alt="">`
+                : initial;
+            const artistCount = isArtistOnlyRole(cab) ? getAllowedArtistsForArtistUser(cab).length : Object.keys(getUserSavedArtistProfilesMap(cab)).length;
+            const countHint = isArtistOnlyRole(cab) ? `Артистов в кабинете: ${artistCount}` : '';
+            return `<button type="button" class="artist-cabinet-option" onclick="selectCabinetForNewArtist('${escapeAttr(cab.id)}')">
+                <div class="artist-cabinet-option-left">
+                    <div class="artist-cabinet-avatar">${av}</div>
+                    <div class="artist-cabinet-meta">
+                        <div class="artist-cabinet-login">${escapeHTML(cab.login || 'Без логина')}</div>
+                        <div class="artist-cabinet-email">${escapeHTML(cab.email || '—')}${countHint ? ' • ' + escapeHTML(countHint) : ''}</div>
+                    </div>
+                </div>
+                <span class="artist-cabinet-role-pill">${escapeHTML(roleLabel)}</span>
+            </button>`;
+        }).join('');
+    }
+
+    function selectCabinetForNewArtist(userId) {
+        closeArtistCabinetPickerModal();
+        openArtistEditModal(null, userId);
+    }
+
     function handleAddArtistClick() {
         const u = getCurrentUserSafe();
         if (!u) return;
@@ -587,7 +898,11 @@
             );
             return;
         }
-        openArtistEditModal(null);
+        if (isMainAdminSafe(u)) {
+            openArtistCabinetPickerModal();
+            return;
+        }
+        openArtistEditModal(null, u.id);
     }
 
     function handleDeleteArtistClick(key) {
@@ -633,7 +948,7 @@
         }
     }
 
-    function openArtistEditModal(key) {
+    function openArtistEditModal(key, targetUserId) {
         const u = getCurrentUserSafe();
         if (!u) return;
         const modal = document.getElementById('artistEditModal');
@@ -644,16 +959,34 @@
         const isAdd = !existing;
         const nameLocked = isArtistOnlyRole(u);
 
+        const resolvedTargetId = (isAdd && targetUserId) ? String(targetUserId) : String(u.id || '');
+        const targetUser = (typeof appState !== 'undefined' && Array.isArray(appState.users))
+            ? (appState.users.find(x => String(x.id) === resolvedTargetId) || u)
+            : u;
+
         editingArtistState = {
             mode: isAdd ? 'add' : 'edit',
             key: existing ? existing.key : '',
             originalName: existing ? existing.name : '',
             sourceKeys: existing && Array.isArray(existing.sourceKeys) ? existing.sourceKeys.slice() : [],
-            photo: existing ? (existing.photo || '') : ''
+            photo: existing ? (existing.photo || '') : '',
+            targetUserId: String(targetUser.id || u.id || '')
         };
 
         const titleEl = document.getElementById('artistEditModalTitle');
         if (titleEl) titleEl.textContent = isAdd ? 'Добавить артиста' : 'Редактировать профиль артиста';
+
+        const targetBadge = document.getElementById('ap_target_cabinet_badge');
+        if (targetBadge) {
+            if (isAdd && isMainAdminSafe(u) && targetUser) {
+                const roleLabel = typeof getUserRoleName === 'function' ? getUserRoleName(targetUser) : (targetUser.role || 'Артист');
+                targetBadge.textContent = `Кабинет: ${targetUser.login || targetUser.email} (${roleLabel})`;
+                targetBadge.classList.remove('hidden');
+            } else {
+                targetBadge.classList.add('hidden');
+                targetBadge.textContent = '';
+            }
+        }
 
         const nameInput = document.getElementById('ap_name');
         const nameHint = document.getElementById('ap_name_locked_hint');
@@ -676,6 +1009,7 @@
         setVal('ap_instagram', soc.instagram || '');
         setVal('ap_genius', soc.genius || '');
         setVal('ap_website', soc.website || '');
+        setVal('ap_extra_links', existing && Array.isArray(existing.extraLinks) ? existing.extraLinks.join('\n') : '');
 
         const fileIn = document.getElementById('ap_photo_input');
         if (fileIn) fileIn.value = '';
@@ -727,13 +1061,24 @@
         if (!u || !editingArtistState) return;
         const nameInput = document.getElementById('ap_name');
         let finalName = isArtistOnlyRole(u)
-            ? getLockedArtistNameForUser(u)
+            ? (editingArtistState.originalName || getLockedArtistNameForUser(u))
             : String(nameInput ? nameInput.value : '').trim();
 
         if (!finalName) {
             if (nameInput) nameInput.classList.add('error-field');
             return UI.alert('Ошибка', 'Укажите имя артиста.');
         }
+
+        const extraRaw = String(document.getElementById('ap_extra_links')?.value || '');
+        const extraLinks = extraRaw
+            .split(/[\n,]+/)
+            .map(s => s.trim())
+            .filter(Boolean);
+
+        const isAddToTarget = editingArtistState.mode === 'add' && editingArtistState.targetUserId && String(editingArtistState.targetUserId) !== String(u.id);
+        const targetUser = (editingArtistState.mode === 'add' && editingArtistState.targetUserId && typeof appState !== 'undefined' && Array.isArray(appState.users))
+            ? (appState.users.find(x => String(x.id) === String(editingArtistState.targetUserId)) || u)
+            : u;
 
         const profile = {
             name: finalName,
@@ -748,37 +1093,66 @@
                 genius: String(document.getElementById('ap_genius')?.value || '').trim(),
                 website: String(document.getElementById('ap_website')?.value || '').trim()
             },
+            extraLinks,
+            addedByAdmin: isAddToTarget ? true : undefined,
             updatedAt: Date.now()
         };
+        if (!profile.addedByAdmin) delete profile.addedByAdmin;
 
-        const ownMap = getUserSavedArtistProfilesMap(u);
+        const targetMap = getUserSavedArtistProfilesMap(targetUser);
         const newKey = normalizeArtistKey(finalName);
 
         if (editingArtistState.mode === 'edit' && editingArtistState.key && editingArtistState.key !== newKey && !isArtistOnlyRole(u)) {
-            delete ownMap[editingArtistState.key];
-            if (!u.artistRenames || typeof u.artistRenames !== 'object') u.artistRenames = {};
-            u.artistRenames[editingArtistState.key] = finalName;
+            delete targetMap[editingArtistState.key];
+            if (!targetUser.artistRenames || typeof targetUser.artistRenames !== 'object') targetUser.artistRenames = {};
+            targetUser.artistRenames[editingArtistState.key] = finalName;
             (editingArtistState.sourceKeys || []).forEach(sk => {
-                u.artistRenames[sk] = finalName;
+                targetUser.artistRenames[sk] = finalName;
             });
         }
 
-        ownMap[newKey] = profile;
-        u.artistProfiles = ownMap;
+        targetMap[newKey] = profile;
+        targetUser.artistProfiles = targetMap;
 
-        // If previously hidden, unhide
-        if (Array.isArray(u.hiddenArtists)) {
-            u.hiddenArtists = u.hiddenArtists.filter(hk => normalizeArtistKey(hk) !== newKey);
+        if (editingArtistState.mode === 'add') {
+            // Ensure allowedArtists includes original locked artist + newly added artist
+            const allowed = Array.isArray(targetUser.allowedArtists) ? targetUser.allowedArtists.slice() : [];
+            if (isArtistOnlyRole(targetUser)) {
+                const baseName = getLockedArtistNameForUser(targetUser);
+                if (baseName && !allowed.some(n => normalizeArtistKey(n) === normalizeArtistKey(baseName))) {
+                    allowed.unshift(baseName);
+                }
+            }
+            if (!allowed.some(n => normalizeArtistKey(n) === newKey)) {
+                allowed.push(finalName);
+            }
+            targetUser.allowedArtists = allowed;
         }
 
-        saveUserDB(u);
+        if (Array.isArray(targetUser.hiddenArtists)) {
+            targetUser.hiddenArtists = targetUser.hiddenArtists.filter(hk => normalizeArtistKey(hk) !== newKey);
+        }
+
+        saveUserDB(targetUser);
+
+        // If Main Admin added an artist to another cabinet, make sure it's not hidden in Main Admin's own view
+        if (isAddToTarget && Array.isArray(u.hiddenArtists) && u.hiddenArtists.some(hk => normalizeArtistKey(hk) === newKey)) {
+            u.hiddenArtists = u.hiddenArtists.filter(hk => normalizeArtistKey(hk) !== newKey);
+            saveUserDB(u);
+        }
+
+        const savedTargetLogin = targetUser.login || targetUser.email || '';
         closeArtistEditModal();
         renderArtistsSection();
         syncArtistDatalist();
+
+        if (isAddToTarget) {
+            UI.alert('Артист добавлен', `Артист <b>${escapeHTML(finalName)}</b> успешно добавлен в кабинет <b>${escapeHTML(savedTargetLogin)}</b>.`);
+        }
     }
 
     // =========================================================================
-    // 3. RELEASE FORM: ARTIST PICKER BUTTON (ARTIST ROLE) + LABEL FIELD
+    // 3. RELEASE FORM: ARTIST PICKER BUTTON (ARTIST ROLE — 1 OR MORE ARTISTS) + LABEL FIELD
     // =========================================================================
     function syncArtistDatalist() {
         let dl = document.getElementById('aetherArtistSuggestions');
@@ -791,6 +1165,27 @@
         dl.innerHTML = list.map(a => `<option value="${escapeAttr(a.name)}"></option>`).join('');
     }
 
+    function getSelectedArtistForArtistRole(containerId, preferredVal) {
+        const u = getCurrentUserSafe();
+        const allowed = getAllowedArtistsForArtistUser(u);
+        if (!allowed.length) return getLockedArtistNameForUser(u);
+
+        let candidate = '';
+        if (containerId) {
+            const c = document.getElementById(containerId);
+            const hidden = c ? c.querySelector('input[type="hidden"]') : null;
+            if (hidden && hidden.value) candidate = String(hidden.value).trim();
+        }
+        if (!candidate && preferredVal) candidate = String(preferredVal).trim();
+
+        if (candidate) {
+            const candKey = normalizeArtistKey(candidate);
+            const matched = allowed.find(a => a.key === candKey);
+            if (matched) return matched.name;
+        }
+        return allowed[0].name;
+    }
+
     function renderArtistFieldControl(containerId, val, placeholder) {
         const c = document.getElementById(containerId);
         if (!c) return;
@@ -798,32 +1193,46 @@
         const isLockedArtist = isArtistOnlyRole(u);
 
         if (isLockedArtist) {
-            const lockedName = getLockedArtistNameForUser(u);
-            const artistObj = getArtistsListForCurrentUser()[0] || { name: lockedName, photo: '' };
-            const selected = lockedName;
-            const avatarHtml = artistObj.photo
-                ? `<img class="artist-picker-mini-avatar" src="${escapeAttr(artistObj.photo)}" alt="">`
-                : `<span class="artist-picker-mini-avatar">${escapeHTML(selected.charAt(0).toUpperCase())}</span>`;
+            const allowedList = getAllowedArtistsForArtistUser(u);
+            const fallbackName = getLockedArtistNameForUser(u);
+            if (!allowedList.length) allowedList.push({ key: normalizeArtistKey(fallbackName), name: fallbackName, photo: '' });
+
+            const valKey = normalizeArtistKey(val);
+            const activeObj = allowedList.find(a => a.key === valKey) || allowedList[0];
+            const selected = activeObj.name;
+
+            const makeAvatar = (obj) => obj.photo
+                ? `<img class="artist-picker-mini-avatar" src="${escapeAttr(obj.photo)}" alt="">`
+                : `<span class="artist-picker-mini-avatar">${escapeHTML((obj.name || 'A').charAt(0).toUpperCase())}</span>`;
+
+            const itemsHtml = allowedList.map(obj => {
+                const isSel = obj.key === activeObj.key;
+                return `<button type="button" class="artist-picker-item${isSel ? ' selected' : ''}" data-artist-name="${escapeAttr(obj.name)}" onclick="selectLockedArtistOption('${escapeAttr(containerId)}', '${escapeAttr(obj.name)}')">
+                    <span class="artist-picker-btn-left">
+                        ${makeAvatar(obj)}
+                        <span>${escapeHTML(obj.name)}</span>
+                    </span>
+                    <span class="artist-picker-check" style="color:#38bdf8;font-weight:800;${isSel ? '' : 'opacity:0;'}">✓</span>
+                </button>`;
+            }).join('');
+
+            const noteText = allowedList.length > 1
+                ? 'Выберите основного артиста из доступных в вашем кабинете. Для фитов используйте поле feat.'
+                : 'В кабинете Артист доступен только основной артист из анкеты. Для фитов используйте поле feat.';
 
             c.innerHTML = `
                 <div class="artist-picker-wrap">
                     <input type="hidden" class="artist-picker-hidden-val" value="${escapeAttr(selected)}">
                     <button type="button" class="artist-picker-btn" onclick="toggleArtistPickerDropdown('${escapeAttr(containerId)}', event)">
                         <span class="artist-picker-btn-left">
-                            ${avatarHtml}
+                            <span class="artist-picker-btn-avatar">${makeAvatar(activeObj)}</span>
                             <span class="artist-picker-btn-label">${escapeHTML(selected)}</span>
                         </span>
                         <span style="opacity:.7;font-size:12px;">▼</span>
                     </button>
                     <div class="artist-picker-menu hidden" id="${escapeAttr(containerId)}_menu">
-                        <button type="button" class="artist-picker-item selected" onclick="selectLockedArtistOption('${escapeAttr(containerId)}', '${escapeAttr(selected)}')">
-                            <span class="artist-picker-btn-left">
-                                ${avatarHtml}
-                                <span>${escapeHTML(selected)}</span>
-                            </span>
-                            <span style="color:#38bdf8;font-weight:800;">✓</span>
-                        </button>
-                        <div class="artist-picker-note">В кабинете Артист доступен только основной артист из анкеты. Для фитов используйте поле feat.</div>
+                        ${itemsHtml}
+                        <div class="artist-picker-note">${escapeHTML(noteText)}</div>
                     </div>
                 </div>
             `;
@@ -861,10 +1270,28 @@
         if (!c) return;
         const hidden = c.querySelector('input[type="hidden"]');
         const label = c.querySelector('.artist-picker-btn-label');
+        const avatarWrap = c.querySelector('.artist-picker-btn-avatar');
         if (hidden) hidden.value = name;
         if (label) label.textContent = name;
+
+        const allowedList = getAllowedArtistsForArtistUser(getCurrentUserSafe());
+        const obj = allowedList.find(a => a.key === normalizeArtistKey(name));
+        if (avatarWrap) {
+            avatarWrap.innerHTML = (obj && obj.photo)
+                ? `<img class="artist-picker-mini-avatar" src="${escapeAttr(obj.photo)}" alt="">`
+                : `<span class="artist-picker-mini-avatar">${escapeHTML((name || 'A').charAt(0).toUpperCase())}</span>`;
+        }
+
         const menu = document.getElementById(containerId + '_menu');
-        if (menu) menu.classList.add('hidden');
+        if (menu) {
+            menu.querySelectorAll('.artist-picker-item').forEach(btn => {
+                const isSel = normalizeArtistKey(btn.dataset.artistName) === normalizeArtistKey(name);
+                btn.classList.toggle('selected', isSel);
+                const chk = btn.querySelector('.artist-picker-check');
+                if (chk) chk.style.opacity = isSel ? '1' : '0';
+            });
+            menu.classList.add('hidden');
+        }
         try { isDraftDirty = true; } catch (e) {}
     }
 
@@ -954,6 +1381,15 @@
     window.selectLockedArtistOption = selectLockedArtistOption;
     window.syncReleaseLabelField = syncReleaseLabelField;
     window.formatArtistWithFeat = formatArtistWithFeat;
+    window.getAllowedArtistsForArtistUser = getAllowedArtistsForArtistUser;
+    window.getSelectedArtistForArtistRole = getSelectedArtistForArtistRole;
+    window.openArtistDetailPopup = openArtistDetailPopup;
+    window.closeArtistDetailModal = closeArtistDetailModal;
+    window.copyArtistEmailText = copyArtistEmailText;
+    window.openArtistCabinetPickerModal = openArtistCabinetPickerModal;
+    window.closeArtistCabinetPickerModal = closeArtistCabinetPickerModal;
+    window.renderArtistCabinetPickerList = renderArtistCabinetPickerList;
+    window.selectCabinetForNewArtist = selectCabinetForNewArtist;
 
     // Keyboard accessibility for consent checkbox
     document.addEventListener('keydown', function (ev) {
