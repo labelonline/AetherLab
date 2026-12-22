@@ -938,13 +938,67 @@
         if(!t) return '';
         return String(t.ttmlText || t.ttmlFile || t.ttmlContent || '');
     }
+    async function copyTrackLyrics(releaseId, trackIndex, btnEl){
+        const r = appState.releases.find(x => String(x.id) === String(releaseId));
+        const t = r && r.tracks && r.tracks[trackIndex];
+        const lyrics = String(t && t.lyrics || '').trim();
+        if(!lyrics) return UI.alert('Текст трека', 'Текст для этого трека не добавлен.');
+
+        let copied = false;
+        try {
+            if(navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(lyrics);
+                copied = true;
+            }
+        } catch(e) {}
+
+        if(!copied) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = lyrics;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                copied = document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch(e) {}
+        }
+
+        if(btnEl) {
+            const labelSpan = btnEl.querySelector('span');
+            const doneText = (window.AetherI18n && typeof window.AetherI18n.translate === 'function')
+                ? window.AetherI18n.translate('Скопировано!')
+                : 'Скопировано!';
+            const defaultText = (window.AetherI18n && typeof window.AetherI18n.translate === 'function')
+                ? window.AetherI18n.translate('Скопировать текст')
+                : 'Скопировать текст';
+            if(labelSpan) labelSpan.textContent = doneText;
+            else btnEl.textContent = doneText;
+            btnEl.classList.add('is-copied');
+            clearTimeout(btnEl.__copyResetTimer);
+            btnEl.__copyResetTimer = setTimeout(() => {
+                if(labelSpan) labelSpan.textContent = defaultText;
+                else btnEl.textContent = defaultText;
+                btnEl.classList.remove('is-copied');
+            }, 1800);
+        }
+    }
+    window.copyTrackLyrics = copyTrackLyrics;
+
     function showTrackLyrics(releaseId, trackIndex){
         const r = appState.releases.find(x => String(x.id) === String(releaseId));
         const t = r && r.tracks && r.tracks[trackIndex];
         const lyrics = String(t && t.lyrics || '').trim();
         if(!lyrics) return UI.alert('Текст трека', 'Текст для этого трека не добавлен.');
         const title = `${escapeHTML(t.title || r.title || 'Трек')} — текст трека`;
-        UI.alert(title, `<div style="white-space:pre-wrap;line-height:1.7;color:#eef2fb;font-size:14px;">${escapeHTML(lyrics)}</div>`);
+        const safeRelId = escapeAttr(String(releaseId));
+        const copySvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+        UI.alert(
+            title,
+            `<div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><button type="button" class="rv-copy-lyrics-btn" onclick="copyTrackLyrics('${safeRelId}', ${Number(trackIndex)}, this)">${copySvg}<span>Скопировать текст</span></button></div><div style="white-space:pre-wrap;line-height:1.7;color:#eef2fb;font-size:14px;text-align:left;max-height:55vh;overflow-y:auto;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);">${escapeHTML(lyrics)}</div>`
+        );
     }
     async function downloadTrackTTML(releaseId, trackIndex){
         const r = appState.releases.find(x => String(x.id) === String(releaseId));
