@@ -81,18 +81,349 @@
         const u = appState.users.find(x => x.id === id); if(u.email === ADMIN_EMAIL) return UI.alert("Ошибка", "Нельзя изменить роль главного администратора.");
         UI.prompt("Изменение роли", [{ id: 'role', label: `Текущая роль: ${getRoleName(u.role)}`, type: 'select', value: u.role, options: [{v: 'Artist', t: 'Артист'}, {v: 'Label', t: 'Лейбл'}, {v: 'Administrator', t: 'Администратор'}] }], (res) => { u.role = res.role; saveUserDB(u); UI.alert("Успешно", `Роль кабинета изменена на: ${getRoleName(res.role)}`); renderAdminUsers(); });
     }
-    function renderAdminUsers() {
-        document.getElementById('adminUsersList').innerHTML = appState.users.filter(u => !u.isDeletedCabinet).map(u => {
-            let buttons = `<button class="btn-outline" style="padding: 6px 10px; font-size: 12px; margin-right: 8px;" onclick="showCabinetInfo('${u.id}')">Информация</button><button class="btn-outline" style="padding: 6px 10px; font-size: 12px; margin-right: 8px;" onclick="changeUserRole('${u.id}')">Роль</button><button class="btn-outline" style="padding: 6px 10px; font-size: 12px; color: ${u.isBanned?'var(--success)':'var(--danger)'}" onclick="toggleBan('${u.id}')">${u.isBanned?'Разблокировать':'Заблокировать'}</button>`;
-            if(u.isBanned && u.email !== ADMIN_EMAIL) buttons += `<button class="btn-danger" style="padding: 6px 10px; font-size: 12px; margin-left: 8px;" onclick="deleteCabinet('${u.id}')">Удалить</button>`;
-            return `<div class="card"><div><div style="font-weight: 600; font-size: 16px;">${escapeHTML(u.login || 'Без логина')}</div><div class="text-sm" style="margin-top:4px;">Почта: <span style="color:#eef2fb">${escapeHTML(u.email || '—')}</span></div><div class="role-glow">${getUserRoleName(u)}</div><div class="text-sm" style="margin-top:4px;">Браузеры: <span style="color:var(--success)">${u.devices ? u.devices.join(', ') : 'Нет данных'}</span></div></div><div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">${buttons}</div></div>`;
-        }).join('');
+    let editingCabinetState = null;
+
+    function ensureAdminModalOnBody(modal) {
+        if (modal && modal.parentElement !== document.body) {
+            document.body.appendChild(modal);
+        }
     }
-    function toggleBan(id) {
-        const u = appState.users.find(x => x.id === id); if(u.email === ADMIN_EMAIL) return UI.alert("Ошибка", "Нельзя заблокировать главного администратора.");
+
+    function copyCabinetPassword(pass, el) {
+        const val = String(pass || '').trim();
+        if (!val) return;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(val);
+            }
+        } catch (e) {}
+        if (el) {
+            const old = el.textContent;
+            el.textContent = 'Скопировано!';
+            setTimeout(() => { el.textContent = old; }, 1200);
+        }
+    }
+
+    function renderAdminUsers() {
+        const container = document.getElementById('adminUsersList');
+        if (!container) return;
+        const q = (document.getElementById('searchAdminUsersInput')?.value || '').trim().toLowerCase();
+        const users = (Array.isArray(appState.users) ? appState.users : [])
+            .filter(u => u && !u.isDeletedCabinet)
+            .filter(u => !q || `${u.login || ''} ${u.email || ''} ${getUserRoleName(u)}`.toLowerCase().includes(q));
+
+        if (!users.length) {
+            container.innerHTML = '<div class="empty-panel">Кабинеты не найдены.</div>';
+            return;
+        }
+
+        const pencilSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>';
+        const trashSvg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+
+        const rowsHtml = users.map(u => {
+            const safeId = escapeAttr(u.id);
+            const loginText = u.login || 'Без логина';
+            const emailText = u.email || '—';
+            const roleText = getUserRoleName(u);
+            const passText = String(u.pass || (Array.isArray(u.passwordHistory) && u.passwordHistory.length ? u.passwordHistory[u.passwordHistory.length - 1].pass : '') || '—');
+            const initial = escapeHTML(loginText.trim().charAt(0).toUpperCase() || 'U');
+            const avatarHtml = u.avatar ? `<img src="${escapeAttr(u.avatar)}" alt="${escapeAttr(loginText)}">` : initial;
+            const roleClass = (u.email === ADMIN_EMAIL || u.role === 'Administrator') ? ' is-admin' : (u.role === 'Label' ? ' is-label' : '');
+
+            return `<div class="cab-list-row${u.isBanned ? ' is-banned' : ''}">
+                <div class="cab-col cab-col-login">
+                    <div class="cab-row-avatar">${avatarHtml}</div>
+                    <div class="cab-login-stack">
+                        <div class="cab-row-login-text">${escapeHTML(loginText)}</div>
+                        ${u.isBanned ? '<span class="cab-banned-tag">Заблокирован</span>' : ''}
+                    </div>
+                </div>
+                <div class="cab-col cab-col-email" data-col-label="Почта">
+                    <div class="cab-row-email-text" title="${escapeAttr(emailText)}">${escapeHTML(emailText)}</div>
+                </div>
+                <div class="cab-col cab-col-role" data-col-label="Роль">
+                    <span class="cab-role-pill${roleClass}">${escapeHTML(roleText)}</span>
+                </div>
+                <div class="cab-col cab-col-pass" data-col-label="Текущий пароль">
+                    <span class="cab-pass-chip" title="Нажмите, чтобы скопировать пароль" onclick="copyCabinetPassword('${escapeAttr(passText)}', this)">${escapeHTML(passText)}</span>
+                </div>
+                <div class="cab-col cab-col-actions">
+                    <button type="button" class="cab-row-action-btn" title="Редактировать кабинет" aria-label="Редактировать кабинет" onclick="openCabinetEditModal('${safeId}')">${pencilSvg}</button>
+                    <button type="button" class="cab-row-action-btn danger" title="${u.isBanned ? 'Управление блокировкой' : 'Заблокировать кабинет'}" aria-label="${u.isBanned ? 'Управление блокировкой' : 'Заблокировать кабинет'}" onclick="handleCabinetTrashClick('${safeId}')">${trashSvg}</button>
+                </div>
+            </div>`;
+        }).join('');
+
+        container.innerHTML = `
+            <div class="cab-list-head">
+                <div>Логин</div>
+                <div>Почта</div>
+                <div>Роль</div>
+                <div>Текущий пароль</div>
+                <div></div>
+            </div>
+            <div class="cab-list-body">${rowsHtml}</div>
+        `;
+    }
+
+    function renderCabinetAvatarPreview(photoSrc, login) {
+        const box = document.getElementById('ce_avatar_preview');
+        const removeBtn = document.getElementById('ce_avatar_remove_btn');
+        if (!box) return;
+        if (photoSrc) {
+            box.innerHTML = `<img src="${escapeAttr(photoSrc)}" alt="Аватарка">`;
+            if (removeBtn) removeBtn.classList.remove('hidden');
+        } else {
+            box.textContent = String(login || 'U').trim().charAt(0).toUpperCase() || 'U';
+            if (removeBtn) removeBtn.classList.add('hidden');
+        }
+    }
+
+    function openCabinetEditModal(id) {
+        const u = appState.users.find(x => String(x.id) === String(id));
+        if (!u) return;
+        const modal = document.getElementById('cabinetEditModal');
+        if (!modal) return;
+        ensureAdminModalOnBody(modal);
+
+        const isMain = u.email === ADMIN_EMAIL;
+        editingCabinetState = {
+            id: u.id,
+            avatar: u.avatar || ''
+        };
+
+        const titleEl = document.getElementById('cabinetEditModalTitle');
+        if (titleEl) titleEl.textContent = `Редактировать кабинет: ${u.login || u.email}`;
+
+        const loginEl = document.getElementById('ce_login');
+        const emailEl = document.getElementById('ce_email');
+        const emailHint = document.getElementById('ce_email_locked_hint');
+        const passEl = document.getElementById('ce_pass');
+        const roleEl = document.getElementById('ce_role');
+        const roleHint = document.getElementById('ce_role_locked_hint');
+
+        [loginEl, emailEl, passEl, roleEl].forEach(el => el && el.classList.remove('error-field'));
+        if (loginEl) loginEl.value = u.login || '';
+        if (emailEl) {
+            emailEl.value = u.email || '';
+            emailEl.disabled = isMain;
+            emailEl.readOnly = isMain;
+            emailEl.classList.toggle('aether-input-locked', isMain);
+        }
+        if (emailHint) emailHint.classList.toggle('hidden', !isMain);
+
+        const curPass = String(u.pass || (Array.isArray(u.passwordHistory) && u.passwordHistory.length ? u.passwordHistory[u.passwordHistory.length - 1].pass : '') || '');
+        if (passEl) passEl.value = curPass;
+
+        const histDetails = document.getElementById('ce_pass_history_details');
+        const histList = document.getElementById('ce_pass_history_list');
+        if (histDetails && histList) {
+            const hist = Array.isArray(u.passwordHistory) ? u.passwordHistory : [];
+            if (hist.length > 0) {
+                histDetails.classList.remove('hidden');
+                histDetails.open = false;
+                histList.innerHTML = hist.slice().reverse().map((h, i) => `<div style="padding:7px 9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;font-size:12px;"><span class="${i===0?'pass-current':'pass-old'}">${i===0?'Текущий':'Старый'}</span> <code style="margin:0 8px;color:#fff;">${escapeHTML(h.pass || '')}</code> <span class="text-sm">(${escapeHTML(h.date || '')})</span></div>`).join('');
+            } else {
+                histDetails.classList.add('hidden');
+                histList.innerHTML = '';
+            }
+        }
+
+        if (roleEl) {
+            const validRoles = ['Artist', 'Label', 'Administrator'];
+            roleEl.value = validRoles.includes(u.role) ? u.role : (isMain ? 'Administrator' : 'Artist');
+            roleEl.disabled = isMain;
+            roleEl.classList.toggle('aether-input-locked', isMain);
+        }
+        if (roleHint) roleHint.classList.toggle('hidden', !isMain);
+
+        const fileIn = document.getElementById('ce_avatar_input');
+        if (fileIn) fileIn.value = '';
+        renderCabinetAvatarPreview(editingCabinetState.avatar, u.login || u.email || 'U');
+
+        if (typeof refreshCustomSelectLabels === 'function') setTimeout(refreshCustomSelectLabels, 0);
+        modal.classList.remove('hidden');
+    }
+
+    function closeCabinetEditModal() {
+        const modal = document.getElementById('cabinetEditModal');
+        if (modal) modal.classList.add('hidden');
+        editingCabinetState = null;
+    }
+
+    function handleCabinetAvatarSelect(input) {
+        const file = input && input.files && input.files[0];
+        if (!file || !editingCabinetState) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+                const maxSide = 360;
+                const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+                const w = Math.max(1, Math.round((img.width || 1) * scale));
+                const h = Math.max(1, Math.round((img.height || 1) * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+                editingCabinetState.avatar = dataUrl;
+                renderCabinetAvatarPreview(dataUrl, document.getElementById('ce_login')?.value || 'U');
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearCabinetAvatarUpload() {
+        if (!editingCabinetState) return;
+        editingCabinetState.avatar = '';
+        const fileIn = document.getElementById('ce_avatar_input');
+        if (fileIn) fileIn.value = '';
+        renderCabinetAvatarPreview('', document.getElementById('ce_login')?.value || 'U');
+    }
+
+    function saveCabinetEditForm() {
+        if (!editingCabinetState) return;
+        const u = appState.users.find(x => String(x.id) === String(editingCabinetState.id));
+        if (!u) return closeCabinetEditModal();
+
+        const isMain = u.email === ADMIN_EMAIL;
+        const loginEl = document.getElementById('ce_login');
+        const emailEl = document.getElementById('ce_email');
+        const passEl = document.getElementById('ce_pass');
+        const roleEl = document.getElementById('ce_role');
+
+        [loginEl, emailEl, passEl, roleEl].forEach(el => el && el.classList.remove('error-field'));
+
+        const newLogin = String(loginEl ? loginEl.value : '').trim();
+        const newEmail = isMain ? u.email : String(emailEl ? emailEl.value : '').trim().toLowerCase();
+        const newPass = String(passEl ? passEl.value : '').trim();
+        const newRole = isMain ? 'Administrator' : String(roleEl ? roleEl.value : u.role);
+
+        if (!newLogin) { if (loginEl) loginEl.classList.add('error-field'); return UI.alert('Ошибка', 'Введите логин.'); }
+        if (!newEmail || !newEmail.includes('@')) { if (emailEl) emailEl.classList.add('error-field'); return UI.alert('Ошибка', 'Введите корректную почту.'); }
+        if (!newPass) { if (passEl) passEl.classList.add('error-field'); return UI.alert('Ошибка', 'Введите пароль.'); }
+
+        const loginTaken = appState.users.find(x => String(x.id) !== String(u.id) && !x.isDeletedCabinet && String(x.login || '').trim().toLowerCase() === newLogin.toLowerCase());
+        if (loginTaken) { if (loginEl) loginEl.classList.add('error-field'); return UI.alert('Ошибка', 'Логин уже занят'); }
+
+        const emailTaken = appState.users.find(x => String(x.id) !== String(u.id) && !x.isDeletedCabinet && String(x.email || '').trim().toLowerCase() === newEmail);
+        if (emailTaken) { if (emailEl) emailEl.classList.add('error-field'); return UI.alert('Ошибка', 'Почта уже занята'); }
+
+        const oldEmail = String(u.email || '').toLowerCase();
+        u.login = newLogin;
+        u.email = newEmail;
+        u.avatar = editingCabinetState.avatar || '';
+        if (!isMain) u.role = newRole;
+
+        if (newPass !== u.pass) {
+            u.pass = newPass;
+            if (!Array.isArray(u.passwordHistory)) u.passwordHistory = [];
+            u.passwordHistory.push({ pass: newPass, date: new Date().toLocaleString() });
+        }
+
+        saveUserDB(u);
+
+        // Keep releases linked if the cabinet's email was changed
+        if (oldEmail && newEmail !== oldEmail && Array.isArray(appState.releases)) {
+            appState.releases.forEach(r => {
+                if (r && (String(r.userId || '') === String(u.id) || String(r.userEmail || '').toLowerCase() === oldEmail)) {
+                    r.userEmail = newEmail;
+                    r.userId = u.id;
+                    try { db.ref('releases/' + r.id + '/userEmail').set(newEmail); } catch (e) {}
+                }
+            });
+        }
+
+        // Sync sidebar display if editing the currently logged-in account
+        if (currentUser && String(currentUser.id) === String(u.id)) {
+            Object.assign(currentUser, u);
+            const nameDisp = document.getElementById('userNameDisplay');
+            const roleDisp = document.getElementById('userRoleDisplay');
+            const avDisp = document.getElementById('userAvatar');
+            if (nameDisp) nameDisp.innerText = currentUser.login;
+            if (roleDisp) roleDisp.innerText = getUserRoleName(currentUser);
+            if (avDisp) avDisp.src = currentUser.avatar || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+            try { if (typeof saveAetherLabSession === 'function') saveAetherLabSession(currentUser); } catch (e) {}
+        }
+
+        
+        closeCabinetEditModal();
+        renderAdminUsers();
+        UI.alert('Успешно', 'Данные кабинета обновлены.');
+    }
+
+    function closeCabinetBanConfirmModal() {
+        const modal = document.getElementById('cabinetBanConfirmModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function openCabinetBanReasonPrompt(id) {
+        closeCabinetBanConfirmModal();
+        const u = appState.users.find(x => String(x.id) === String(id));
+        if (!u) return;
+        UI.prompt("Причина блокировки", [{id: 'r', label: 'Причина блокировки', placeholder: 'Введите причину блокировки'}], (res) => {
+            u.isBanned = true;
+            u.banReason = (res && res.r && res.r.trim()) ? res.r.trim() : 'Нарушение правил';
+            saveUserDB(u);
+            
+            renderAdminUsers();
+        });
+    }
+
+    function handleCabinetTrashClick(id) {
+        const u = appState.users.find(x => String(x.id) === String(id));
+        if (!u) return;
+        if (u.email === ADMIN_EMAIL) return UI.alert("Ошибка", "Нельзя заблокировать главного администратора.");
         if (u.role === 'Administrator' && currentUser.email !== ADMIN_EMAIL) return UI.alert("Ошибка", "Только главный администратор может блокировать других администраторов.");
-        if(u.isBanned) { u.isBanned = false; u.banReason = ''; saveUserDB(u); renderAdminUsers(); } 
-        else { UI.prompt("Блокировка", [{id: 'r', placeholder: 'Причина закрытия'}], (res) => { u.isBanned = true; u.banReason = res.r || 'Нарушение правил'; saveUserDB(u); renderAdminUsers(); }); }
+
+        const modal = document.getElementById('cabinetBanConfirmModal');
+        const titleEl = document.getElementById('cabinetBanConfirmTitle');
+        const subEl = document.getElementById('cabinetBanConfirmSubtitle');
+        const actionsEl = document.getElementById('cabinetBanConfirmActions');
+        if (!modal || !titleEl || !subEl || !actionsEl) {
+            return toggleBan(id);
+        }
+        ensureAdminModalOnBody(modal);
+
+        const safeId = escapeAttr(u.id);
+        if (!u.isBanned) {
+            titleEl.textContent = 'Вы точно хотите заблокировать данный кабинет?';
+            subEl.textContent = `${u.login || 'Без логина'} (${u.email || '—'})`;
+            actionsEl.classList.remove('is-three');
+            actionsEl.innerHTML = `
+                <button type="button" class="btn-outline" onclick="closeCabinetBanConfirmModal()">Нет</button>
+                <button type="button" class="btn-danger" onclick="openCabinetBanReasonPrompt('${safeId}')">Да</button>
+            `;
+        } else {
+            titleEl.textContent = 'Кабинет уже заблокирован';
+            subEl.textContent = `Причина: ${u.banReason || 'Не указана'}`;
+            actionsEl.classList.add('is-three');
+            actionsEl.innerHTML = `
+                <button type="button" class="btn-primary" onclick="closeCabinetBanConfirmModal(); toggleBan('${safeId}')">Разблокировать</button>
+                <button type="button" class="btn-danger" onclick="closeCabinetBanConfirmModal(); deleteCabinet('${safeId}')">Удалить навсегда</button>
+                <button type="button" class="btn-outline" onclick="closeCabinetBanConfirmModal()">Нет</button>
+            `;
+        }
+        modal.classList.remove('hidden');
+    }
+
+    function toggleBan(id) {
+        const u = appState.users.find(x => String(x.id) === String(id));
+        if (!u) return;
+        if(u.email === ADMIN_EMAIL) return UI.alert("Ошибка", "Нельзя заблокировать главного администратора.");
+        if (u.role === 'Administrator' && currentUser.email !== ADMIN_EMAIL) return UI.alert("Ошибка", "Только главный администратор может блокировать других администраторов.");
+        if(u.isBanned) {
+            u.isBanned = false;
+            u.banReason = '';
+            saveUserDB(u);
+            
+            renderAdminUsers();
+        } else {
+            openCabinetBanReasonPrompt(id);
+        }
     }
     function deleteCabinet(id) {
         UI.confirm("Полностью удалить этот кабинет? Он исчезнет из списка навсегда.", () => {

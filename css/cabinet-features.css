@@ -1755,30 +1755,54 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #artistCabinetPickerModal .artist-cabinet-picker-list {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-    max-height: 290px !important;
+    display: block !important;
+    max-height: 340px !important;
     overflow-y: auto !important;
-    padding-right: 4px !important;
+    overflow-x: hidden !important;
+    padding: 4px 6px 4px 2px !important;
+    box-sizing: border-box !important;
 }
 
 #artistCabinetPickerModal .artist-cabinet-option {
     width: 100% !important;
-    padding: 10px 12px !important;
-    min-height: 0 !important;
-    border-radius: 13px !important;
-    border: 1px solid rgba(255, 255, 255, .07) !important;
-    background: rgba(255, 255, 255, .03) !important;
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+    height: auto !important;
+    min-height: 66px !important;
+    padding: 13px 15px !important;
+    margin: 0 0 10px 0 !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, .09) !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .042), rgba(255, 255, 255, .022)) !important;
     color: #f1f5ff !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 12px !important;
+    gap: 14px !important;
     text-align: left !important;
     cursor: pointer !important;
-    box-shadow: none !important;
-    transition: background .16s ease, border-color .16s ease !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .20) !important;
+    box-sizing: border-box !important;
+    transition: background .16s ease, border-color .16s ease, transform .14s ease !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-option:last-child {
+    margin-bottom: 0 !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+#artistCabinetPickerModal .artist-cabinet-subline {
+    font-size: 11.5px !important;
+    color: #7dd3fc !important;
+    line-height: 1.3 !important;
+    opacity: .9 !important;
 }
 
 #artistCabinetPickerModal .artist-cabinet-option:hover {
@@ -1800,12 +1824,12 @@ body.sidebar-collapsed .sidebar-new-badge,
 }
 
 #artistCabinetPickerModal .artist-cabinet-avatar {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    max-width: 34px !important;
-    min-height: 34px !important;
-    max-height: 34px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
     border-radius: 50% !important;
     overflow: hidden !important;
     background: rgba(68, 110, 240, .28) !important;
@@ -1826,23 +1850,20 @@ body.sidebar-collapsed .sidebar-new-badge,
     display: block !important;
 }
 
-#artistCabinetPickerModal .artist-cabinet-meta {
-    min-width: 0 !important;
-}
-
 #artistCabinetPickerModal .artist-cabinet-login {
-    font-size: 14px !important;
+    font-size: 14.5px !important;
     font-weight: 700 !important;
-    color: #fff !important;
+    color: #ffffff !important;
+    line-height: 1.3 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
 }
 
 #artistCabinetPickerModal .artist-cabinet-email {
-    font-size: 11.5px !important;
-    color: #94a3b8 !important;
-    margin-top: 2px !important;
+    font-size: 12.5px !important;
+    color: #a6b3cc !important;
+    line-height: 1.3 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;

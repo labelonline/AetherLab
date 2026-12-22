@@ -910,7 +910,8 @@
                     <div class="artist-cabinet-avatar">${av}</div>
                     <div class="artist-cabinet-meta">
                         <div class="artist-cabinet-login">${escapeHTML(cab.login || 'Без логина')}</div>
-                        <div class="artist-cabinet-email">${escapeHTML(cab.email || '—')}${countHint ? ' • ' + escapeHTML(countHint) : ''}</div>
+                        <div class="artist-cabinet-email">${escapeHTML(cab.email || '—')}</div>
+                        ${countHint ? `<div class="artist-cabinet-subline">${escapeHTML(countHint)}</div>` : ''}
                     </div>
                 </div>
                 <span class="artist-cabinet-role-pill">${escapeHTML(roleLabel)}</span>
