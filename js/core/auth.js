@@ -749,6 +749,10 @@
     }
     function nav(section, force = false) {
         if(currentUser.isBanned) return;
+        if(currentSection === 'newRelease' && window.coverReplaceOnlyMode && section !== 'newRelease') {
+            if(typeof window.setCoverReplaceMode === 'function') window.setCoverReplaceMode(false);
+            isDraftDirty = false;
+        }
         if(currentSection === 'newRelease' && isDraftDirty && !force && section !== 'newRelease') {
             const existingRelease = currentDraftId ? appState.releases.find(r => String(r.id) === String(currentDraftId)) : null;
             const canDeleteDraft = !!(existingRelease && existingRelease.status === 'Черновик' && currentUser.role !== 'Administrator' && String(existingRelease.userEmail || '') === String(currentUser.email || ''));

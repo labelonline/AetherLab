@@ -55,7 +55,86 @@
         }
     }
 
+    function setCoverReplaceMode(active, release) {
+        window.coverReplaceOnlyMode = !!active;
+        if (!active) {
+            window.__coverWasReplaced = false;
+            window.__coverReplaceOriginalRelease = null;
+        }
+        const sec = document.getElementById('sec-newRelease');
+        if (!sec) return;
+        sec.classList.toggle('nr-cover-replace-mode', !!active);
+
+        const banner = document.getElementById('coverReplaceModeBanner');
+        const replaceBtn = document.getElementById('btnReplaceCover');
+        const replaceActions = document.getElementById('coverReplaceActions');
+        if (banner) banner.classList.toggle('hidden', !active);
+        if (replaceBtn) replaceBtn.classList.toggle('hidden', !active);
+        if (replaceActions) replaceActions.classList.toggle('hidden', !active);
+
+        const lockContainers = [
+            sec.querySelector('.nr-format-wrap'),
+            sec.querySelector('.nr-form-stack'),
+            sec.querySelector('.nr-tracklist-card')
+        ].filter(Boolean);
+
+        lockContainers.forEach(box => {
+            box.querySelectorAll('input, select, textarea, button').forEach(el => {
+                if (active) {
+                    if (!el.dataset.crPrevDisabled) el.dataset.crPrevDisabled = el.disabled ? '1' : '0';
+                    el.disabled = true;
+                } else if (el.dataset.crPrevDisabled !== undefined) {
+                    el.disabled = el.dataset.crPrevDisabled === '1';
+                    delete el.dataset.crPrevDisabled;
+                }
+            });
+        });
+
+        const coverInput = document.getElementById('r_cover');
+        if (coverInput) coverInput.disabled = false;
+        const aiCoverInput = document.getElementById('r_cover_ai');
+        if (aiCoverInput) aiCoverInput.disabled = false;
+
+        if (active) {
+            const commentEl = document.getElementById('r_comment');
+            if (commentEl) commentEl.value = 'Была заменена обложка';
+            const draftBtn = document.getElementById('saveDraftChangesBtn');
+            if (draftBtn) draftBtn.classList.add('hidden');
+            const submitBtn = document.getElementById('submitReleaseBtn');
+            if (submitBtn) submitBtn.innerText = 'Отправить на модерацию';
+            const topSubmitBtn = document.getElementById('btnCoverReplaceSubmit');
+            if (topSubmitBtn) topSubmitBtn.innerText = 'Отправить на модерацию';
+            const pageTitle = document.getElementById('pageTitle');
+            if (pageTitle) pageTitle.innerText = 'Замена обложки';
+        }
+    }
+
+    function openCoverReplaceMode(id) {
+        const r = appState.releases.find(x => String(x.id) === String(id));
+        if (!r) return UI.alert('Ошибка', 'Релиз не найден.');
+        editDraft(r.id);
+        window.__coverWasReplaced = false;
+        window.__coverReplaceOriginalRelease = JSON.parse(JSON.stringify(r));
+        setCoverReplaceMode(true, r);
+        setTimeout(() => {
+            if (window.coverReplaceOnlyMode) {
+                setCoverReplaceMode(true, r);
+            }
+        }, 60);
+    }
+
+    function cancelCoverReplaceMode() {
+        setCoverReplaceMode(false);
+        isDraftDirty = false;
+        navCatalog('all');
+    }
+
+    window.setCoverReplaceMode = setCoverReplaceMode;
+    window.openCoverReplaceMode = openCoverReplaceMode;
+    window.cancelCoverReplaceMode = cancelCoverReplaceMode;
+
     function startNewRelease() {
+        setCoverReplaceMode(false);
         const rejectBox = document.getElementById('editRejectReasonBox');
         if(rejectBox) { rejectBox.classList.add('hidden'); rejectBox.innerHTML = ''; }
         draftRelease = { coverFile: null, tracks: [], aiCoverUsed: false }; 
@@ -87,6 +166,7 @@
     }
 
     function editDraft(id) {
+        setCoverReplaceMode(false);
         const r = appState.releases.find(x => x.id === id); 
         const rejectBox = document.getElementById('editRejectReasonBox');
         if(rejectBox) {
@@ -165,6 +245,7 @@
                 draftRelease.coverObjectUrl = localUrl;
                 draftRelease._coverFileObj = file;
                 draftRelease.coverUploadError = '';
+                if(window.coverReplaceOnlyMode) window.__coverWasReplaced = true;
                 isDraftDirty = true;
                 const preview = document.getElementById('coverPreview');
                 const hint = document.getElementById('coverHint');
@@ -654,6 +735,63 @@
     // Отправка на модерацию: сначала догружаем файлы в Cloudinary, потом в Firebase кладём только ссылки.
     async function submitFinalRelease() {
         if(window.__kiteSubmitFinalBusy) return;
+        if(window.coverReplaceOnlyMode) {
+            if(!window.__coverWasReplaced) {
+                return UI.alert('Замена обложки', 'Нажмите «Заменить обложку» и выберите новую обложку 3000×3000 px перед отправкой на модерацию.');
+            }
+            const origRelease = appState.releases.find(r => String(r.id) === String(currentDraftId)) || window.__coverReplaceOriginalRelease;
+            if(!origRelease) return UI.alert('Ошибка', 'Релиз не найден.');
+
+            window.__kiteSubmitFinalBusy = true;
+            const submitBtn = document.getElementById('submitReleaseBtn');
+            const topSubmitBtn = document.getElementById('btnCoverReplaceSubmit');
+            [submitBtn, topSubmitBtn].forEach(b => {
+                if(b) { b.disabled = true; b.dataset.oldText = b.innerText; b.innerText = 'Загружаем обложку...'; }
+            });
+            try {
+                if(draftRelease._coverUploadPromise) await draftRelease._coverUploadPromise;
+                if(!isRemoteFileUrl(draftRelease.coverFile)) {
+                    let coverSource = draftRelease._coverFileObj || null;
+                    const coverName = coverSource && coverSource.name ? coverSource.name : `${origRelease.id}_cover.jpg`;
+                    if(!coverSource && isDataUrl(draftRelease.coverFile)) coverSource = dataURLToBlob(draftRelease.coverFile);
+                    if(!coverSource) throw new Error('Обложка ещё не загружена. Выберите её заново.');
+                    const meta = await uploadFileToCloudinary(coverSource, coverName);
+                    draftRelease.coverFile = meta.url;
+                    draftRelease.coverCloudinary = meta;
+                }
+                [submitBtn, topSubmitBtn].forEach(b => { if(b) b.innerText = 'Отправляем на модерацию...'; });
+
+                const updatedRelease = buildReleaseDataForDatabase(Object.assign({}, origRelease, {
+                    coverFile: draftRelease.coverFile,
+                    coverCloudinary: draftRelease.coverCloudinary || origRelease.coverCloudinary || null,
+                    aiCoverUsed: !!(document.getElementById('r_cover_ai') && document.getElementById('r_cover_ai').checked),
+                    comment: 'Была заменена обложка',
+                    status: 'Модерация'
+                }));
+
+                await db.ref('releases/' + origRelease.id).set(updatedRelease);
+                const localIdx = appState.releases.findIndex(r => String(r.id) === String(origRelease.id));
+                if(localIdx >= 0) appState.releases[localIdx] = updatedRelease;
+                else appState.releases.push(updatedRelease);
+
+                setCoverReplaceMode(false);
+                isDraftDirty = false;
+                refreshUI();
+                navCatalog('mod');
+                sendEmailNotification("Замена обложки релиза на модерации", `Артист ${currentUser.login} (${currentUser.email}) заменил обложку релиза "${updatedRelease.title}" и отправил его на проверку.`);
+                setTimeout(() => UI.alert("Отправлено на модерацию", "Обложка заменена. Релиз перенесён в раздел «Модерация» с комментарием «Была заменена обложка»."), 40);
+            } catch(err) {
+                console.error(err);
+                UI.alert("Ошибка загрузки", `Обложка не отправлена: ${escapeHTML(err.message || err)}.`);
+            } finally {
+                [submitBtn, topSubmitBtn].forEach(b => {
+                    if(b) { b.disabled = false; b.innerText = b.dataset.oldText || 'Отправить на модерацию'; delete b.dataset.oldText; }
+                });
+                window.__kiteSubmitFinalBusy = false;
+            }
+            return;
+        }
+
         document.querySelectorAll('.error-field').forEach(el => el.classList.remove('error-field'));
         let hasError = false;
         ['r_type', 'r_title', 'r_genre', 'r_year', 'r_releaseDate'].forEach(id => {
@@ -1101,14 +1239,15 @@ function renderCard(r, isAdmin) {
         const tracks = Array.isArray(r.tracks) ? r.tracks : [];
         const hasLyrics = tracks.some(releaseHasLyrics);
         const hasTTML = tracks.some(releaseHasTTML);
-        const canEdit = currentUser.role === 'Administrator' || (!isAdmin && (r.status === 'Черновик' || r.status === 'Отклонён'));
+        const canReplaceCover = !isAdmin && !r.isDeleted && r.status === 'Одобрен';
+        const canEdit = (isAdmin && currentUser.role === 'Administrator') || (!isAdmin && (r.status === 'Черновик' || r.status === 'Отклонён' || (currentUser.role === 'Administrator' && !canReplaceCover)));
         const canDelete = currentUser.role === 'Administrator' || (!isAdmin && r.status === 'Черновик');
         const safeId = escapeAttr(r.id);
         const showOwnerAccount = isAdmin || (currentUser && currentUser.role === 'Administrator' && !releaseBelongsToUser(r, currentUser));
         const metaAdmin = showOwnerAccount ? `<div class="release-meta-item"><div class="release-meta-label">Кабинет</div><div class="release-meta-value">${escapeHTML(r.userEmail || '—')}</div></div>` : '';
         const actions = `
             <button class="release-icon-btn" onclick="viewReleaseAdmin('${safeId}')">${releaseIcon('info')}${releaseTooltip('Просмотр информации о релизе')}</button>
-            ${canEdit ? `<button class="release-icon-btn" onclick="editDraft('${safeId}')">${releaseIcon('edit')}${releaseTooltip('Редактировать релиз')}</button>` : ''}
+            ${canReplaceCover ? `<button class="release-icon-btn" onclick="openCoverReplaceMode('${safeId}')">${releaseIcon('edit')}${releaseTooltip('Заменить обложку')}</button>` : (canEdit ? `<button class="release-icon-btn" onclick="editDraft('${safeId}')">${releaseIcon('edit')}${releaseTooltip('Редактировать релиз')}</button>` : '')}
             <button class="release-icon-btn" onclick="duplicateRelease('${safeId}')">${releaseIcon('copy')}${releaseTooltip('Создать копию в черновиках')}</button>
             ${canDelete ? `<button class="release-icon-btn danger" onclick="${currentUser.role === 'Administrator' ? `admDelete('${safeId}')` : `deleteDraft('${safeId}')`}">${releaseIcon('trash')}${releaseTooltip('Удалить')}</button>` : ''}
             ${isAdmin && !r.isDeleted && currentUser.role === 'Administrator' && r.status !== 'Черновик' ? `<button class="release-icon-btn" onclick="admRevoke('${safeId}')">${releaseIcon('return')}${releaseTooltip('Отозвать с модерации')}</button>` : ''}

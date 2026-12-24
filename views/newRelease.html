@@ -859,9 +859,130 @@
         flex: none !important;
     }
 }
+
+/* ===== Cover Replacement Mode for Approved Releases (PC & Mobile) ===== */
+#sec-newRelease .nr-cover-replace-banner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+    padding: 14px 18px !important;
+    margin: 0 auto 20px !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(68, 110, 240, .42) !important;
+    background: linear-gradient(135deg, rgba(68, 110, 240, .14), rgba(56, 189, 248, .08)) !important;
+    color: #dbeafe !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+}
+
+#sec-newRelease .nr-cover-replace-banner.hidden {
+    display: none !important;
+}
+
+#sec-newRelease .nr-replace-cover-btn {
+    margin-top: 12px !important;
+    min-width: 236px !important;
+    padding: 12px 20px !important;
+    border-radius: 999px !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+}
+
+#sec-newRelease .nr-replace-cover-btn.hidden {
+    display: none !important;
+}
+
+#sec-newRelease .nr-cover-replace-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+    width: min(100%, 440px) !important;
+    margin-top: 4px !important;
+}
+
+#sec-newRelease .nr-cover-replace-actions.hidden {
+    display: none !important;
+}
+
+#sec-newRelease .nr-cover-replace-actions button {
+    flex: 1 1 180px !important;
+    padding: 13px 18px !important;
+    border-radius: 999px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+#sec-newRelease.nr-cover-replace-mode .nr-format-wrap,
+#sec-newRelease.nr-cover-replace-mode .nr-form-stack,
+#sec-newRelease.nr-cover-replace-mode .nr-tracklist-card {
+    opacity: .52 !important;
+    filter: grayscale(.82) !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    position: relative !important;
+}
+
+#sec-newRelease.nr-cover-replace-mode .nr-form-stack input,
+#sec-newRelease.nr-cover-replace-mode .nr-form-stack select,
+#sec-newRelease.nr-cover-replace-mode .nr-form-stack textarea,
+#sec-newRelease.nr-cover-replace-mode .nr-form-stack .custom-select-btn,
+#sec-newRelease.nr-cover-replace-mode .nr-form-stack .artist-picker-btn,
+#sec-newRelease.nr-cover-replace-mode .nr-format-wrap .custom-select-btn,
+#sec-newRelease.nr-cover-replace-mode .nr-format-wrap select {
+    background: rgba(148, 163, 184, .11) !important;
+    border-color: rgba(148, 163, 184, .22) !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed !important;
+}
+
+#sec-newRelease.nr-cover-replace-mode .nr-cover-wrap,
+#sec-newRelease.nr-cover-replace-mode .nr-cover-box,
+#sec-newRelease.nr-cover-replace-mode .nr-cover-ai-wrap,
+#sec-newRelease.nr-cover-replace-mode .nr-cover-ai-wrap .ai-usage-box-cover,
+#sec-newRelease.nr-cover-replace-mode .nr-cover-replace-actions {
+    opacity: 1 !important;
+    filter: none !important;
+    pointer-events: auto !important;
+}
+
+#sec-newRelease.nr-cover-replace-mode .nr-cover-box.upload-box {
+    border-color: rgba(93, 131, 255, .62) !important;
+    box-shadow: 0 20px 48px rgba(68, 110, 240, .28) !important;
+}
+
+#sec-newRelease.nr-cover-replace-mode .nr-cover-ai-wrap .ai-usage-box-cover {
+    border-color: rgba(93, 131, 255, .42) !important;
+    background: rgba(68, 110, 240, .10) !important;
+}
+
+@media (max-width: 768px) {
+    #sec-newRelease .nr-replace-cover-btn {
+        width: min(260px, 82vw) !important;
+        min-width: 0 !important;
+    }
+    #sec-newRelease .nr-cover-replace-actions {
+        width: 100% !important;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 9px !important;
+    }
+    #sec-newRelease .nr-cover-replace-actions button {
+        width: 100% !important;
+        flex: none !important;
+    }
+}
 </style>
 <div class="nr-shell">
 <div class="hidden" id="editRejectReasonBox" style="max-width:960px;margin:0 auto 18px;padding:16px 18px;border-radius:22px;border:1px solid rgba(239,68,68,.28);background:rgba(239,68,68,.10);color:#ffb1b1;line-height:1.6;"></div>
+<div class="nr-cover-replace-banner hidden" id="coverReplaceModeBanner"><span>Режим замены обложки: все остальные поля заблокированы. Загрузите новую обложку 3000×3000 px, при необходимости обновите отметку «Использование ИИ» и отправьте релиз на модерацию.</span></div>
 
 <div class="nr-hero-center">
 <div class="nr-format-wrap">
@@ -874,6 +995,8 @@
 <img class="upload-img hidden" id="coverPreview" alt="Обложка"/>
 <input accept="image/*" class="hidden" id="r_cover" onchange="handleCoverUpload(this)" type="file"/>
 </div>
+
+<button class="btn-primary nr-replace-cover-btn hidden" id="btnReplaceCover" onclick="document.getElementById('r_cover').click()" type="button">Заменить обложку</button>
 </div>
 
 <div class="nr-cover-ai-wrap">
@@ -886,6 +1009,10 @@
 </span>
 </label>
 </div>
+</div>
+<div class="nr-cover-replace-actions hidden" id="coverReplaceActions">
+<button class="btn-primary" id="btnCoverReplaceSubmit" onclick="submitFinalRelease()" type="button">Отправить на модерацию</button>
+<button class="btn-outline" id="btnCoverReplaceCancel" onclick="cancelCoverReplaceMode()" type="button">Отмена</button>
 </div>
 </div>
 
