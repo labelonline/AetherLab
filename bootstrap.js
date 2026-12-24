@@ -4,8 +4,8 @@
     const viewNames=['overview','catalog','releaseHub','releaseCalendar','activityLog','userChat','news','guide','karaoke','promoLinks','financialReports','cabinetRole','artists','adminChats','newRelease','trackEdit','adminContent','questionnaires','adminUsers','adminReleases'];
     const BASE_PATH = location.hostname === 'labelonline.github.io' ? '/AetherLab/' : '/';
     function withBase(path){ return /^https?:\/\//i.test(path) || path.startsWith('/') ? path : BASE_PATH + path; }
-    async function get(path){ const full=withBase(path); const r=await fetch(full+(full.includes('?')?'&':'?')+'v=20261222-upd22',{cache:'no-store'}); if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`); return r.text(); }
-    const LIVE_BUST = '20261222-upd22-' + Date.now();
+    async function get(path){ const full=withBase(path); const r=await fetch(full+(full.includes('?')?'&':'?')+'v=20261224-upd23',{cache:'no-store'}); if(!r.ok)throw new Error(`${path}: HTTP ${r.status}`); return r.text(); }
+    const LIVE_BUST = '20261224-upd23-' + Date.now();
     function loadScript(src){ return new Promise((resolve,reject)=>{ const s=document.createElement('script');const full=withBase(src);s.src=full+(full.includes('?')?'&':'?')+'v='+LIVE_BUST;s.onload=resolve;s.onerror=()=>reject(new Error(`Не удалось загрузить ${src}`));document.body.appendChild(s); }); }
     function ensureFreshCss(href){ const clean=withBase(href); const old=Array.from(document.querySelectorAll('link[rel="stylesheet"]')).find(l=>(l.getAttribute('href')||'').split('?')[0].endsWith(href)); const target=clean+'?v='+LIVE_BUST; if(old){ if(old.getAttribute('href')!==target) old.setAttribute('href',target); } else { const l=document.createElement('link'); l.rel='stylesheet'; l.href=target; document.head.appendChild(l); } }
     ensureFreshCss('css/audio.css'); ensureFreshCss('css/sidebar-v3.css'); ensureFreshCss('css/mobile.css'); ensureFreshCss('css/cabinet-features.css');
