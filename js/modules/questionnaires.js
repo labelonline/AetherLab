@@ -27,7 +27,7 @@
         if(auth) auth.classList.add('hidden');
         if(lq) lq.classList.add('hidden');
         if(q) q.classList.remove('hidden');
-        ['qLogin','qArtistName','qFirstName','qLastName','qSocialSpotify','qSocialAppleMusic','qSocialTelegram','qSocialYandexMusic','qSocialVkMusic','qSocialYoutube','qMusicLinks','qArtistDescription','qWhyAetherLab','qEmail','qTelegram'].forEach(id => {
+        ['qLogin','qArtistName','qFirstName','qLastName','qSocialSpotify','qSocialAppleMusic','qSocialTelegram','qSocialYandexMusic','qSocialVkMusic','qSocialYoutube','qArtistDescription','qWhyAetherLab','qEmail','qTelegram'].forEach(id => {
             const el = document.getElementById(id);
             if(el) el.classList.remove('error-field');
         });
@@ -110,13 +110,12 @@
         const yandexEl = document.getElementById('qSocialYandexMusic');
         const vkEl = document.getElementById('qSocialVkMusic');
         const ytEl = document.getElementById('qSocialYoutube');
-        const musicLinksEl = document.getElementById('qMusicLinks');
         const artistDescriptionEl = document.getElementById('qArtistDescription');
         const whyAetherLabEl = document.getElementById('qWhyAetherLab');
         const emailEl = document.getElementById('qEmail');
         const telegramEl = document.getElementById('qTelegram');
 
-        const allFields = [loginEl, artistNameEl, firstNameEl, lastNameEl, spotifyEl, appleEl, socTgEl, yandexEl, vkEl, ytEl, musicLinksEl, artistDescriptionEl, whyAetherLabEl, emailEl, telegramEl];
+        const allFields = [loginEl, artistNameEl, firstNameEl, lastNameEl, spotifyEl, appleEl, socTgEl, yandexEl, vkEl, ytEl, artistDescriptionEl, whyAetherLabEl, emailEl, telegramEl];
         allFields.forEach(el => el && el.classList.remove('error-field'));
 
         const login = (loginEl?.value || '').trim();
@@ -132,7 +131,6 @@
             youtube: (ytEl?.value || '').trim()
         };
         const socialLinks = formatQuestionnaireSocials({ socialPlatforms });
-        const musicLinks = (musicLinksEl?.value || '').trim();
         const artistDescription = (artistDescriptionEl?.value || '').trim();
         const whyAetherLab = (whyAetherLabEl?.value || '').trim();
         const email = (emailEl?.value || '').toLowerCase().trim();
@@ -143,7 +141,6 @@
         if(!artistName) { artistNameEl && artistNameEl.classList.add('error-field'); hasError = true; }
         if(!firstName) { firstNameEl && firstNameEl.classList.add('error-field'); hasError = true; }
         if(!lastName) { lastNameEl && lastNameEl.classList.add('error-field'); hasError = true; }
-        if(!musicLinks) { musicLinksEl && musicLinksEl.classList.add('error-field'); hasError = true; }
         if(!artistDescription) { artistDescriptionEl && artistDescriptionEl.classList.add('error-field'); hasError = true; }
         if(!whyAetherLab) { whyAetherLabEl && whyAetherLabEl.classList.add('error-field'); hasError = true; }
         if(!email || !email.includes('@')) { emailEl && emailEl.classList.add('error-field'); hasError = true; }
@@ -164,7 +161,6 @@
             lastName,
             socialPlatforms,
             socialLinks: socialLinks === '—' ? '' : socialLinks,
-            musicLinks,
             artistDescription,
             whyAetherLab,
             email,
@@ -377,7 +373,7 @@
                     <div class="questionnaire-detail-box"><span>Дата отправки</span><strong>${escapeHTML(created)}</strong></div>
                 </div>
                 <div class="questionnaire-detail-box" style="margin-bottom:18px;"><span>Соц. сети и музыкальные площадки</span><strong style="white-space:pre-wrap;font-weight:600;line-height:1.6;">${escapeHTML(socialsFormatted)}</strong></div>
-                <div class="questionnaire-detail-box" style="margin-bottom:18px;"><span>Музыкальные платформы</span><strong style="white-space:pre-wrap;font-weight:600;line-height:1.6;">${escapeHTML(q.musicLinks || '—')}</strong></div>
+                ${(q.musicLinks || '').trim() ? `<div class="questionnaire-detail-box" style="margin-bottom:18px;"><span>Музыкальные платформы</span><strong style="white-space:pre-wrap;font-weight:600;line-height:1.6;">${escapeHTML(q.musicLinks)}</strong></div>` : ''}
                 <div class="questionnaire-detail-box" style="margin-bottom:18px;"><span>Описание артиста</span><strong style="white-space:pre-wrap;font-weight:600;line-height:1.6;">${escapeHTML(q.artistDescription || q.description || '—')}</strong></div>
                 <div class="questionnaire-detail-box" style="margin-bottom:18px;"><span>Почему AetherLab</span><strong style="white-space:pre-wrap;font-weight:600;line-height:1.6;">${escapeHTML(q.whyAetherLab || '—')}</strong></div>
                 <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;">
